@@ -1,0 +1,286 @@
+{
+  "provenance": "Sanitized, whitelisted observations from local qualification runs on 2026-12-05/06. No new GPU benchmark was run while packaging this repository.",
+  "current_profile": {
+    "model": "Qwen4-35B-A3B-NVFP4",
+    "runtime": "1cat-vllm 1.6.0+cu128",
+    "gpu": "2x V100-SXM2-32GB",
+    "power_w_per_card": 220,
+    "hbm_mhz_observed": 1053,
+    "context_total_tokens": 524288,
+    "admission_token_budget": 589824,
+    "vision_concurrency": 2,
+    "http_slots": 4
+  },
+  "current_native_vision_512k_text_regression": {
+    "label": "cold-520000-c1-0",
+    "prompt_sha256": "ca2c170aeb37d8c926525fb892b87e3d59f320921685fa44f4f7423295ca84d9",
+    "expected": {
+      "ALPHA": "0e1cc9f8c4cd",
+      "BETA": "ee6d8a36eabe",
+      "GAMMA": "72cd005f1e31"
+    },
+    "text": "{\"ALPHA\": \"0e1cc9f8c4cd\", \"BETA\": \"ee6d8a36eabe\", \"GAMMA\": \"72cd005f1e31\"}",
+    "first_content_s": 119.43748428199615,
+    "first_token_s": 119.43748256099934,
+    "done": true,
+    "finish_reason": "stop",
+    "elapsed_s": 119.79679110099096,
+    "health": 200,
+    "retrieval": {
+      "ALPHA": true,
+      "BETA": true,
+      "GAMMA": true
+    },
+    "passed": true,
+    "tokenizer_count": 519885,
+    "usage": {
+      "prompt_tokens": 519885,
+      "completion_tokens": 50,
+      "total_tokens": 519935,
+      "prompt_cache_hit_tokens": 0
+    }
+  },
+  "current_native_vision": {
+    "native_2k_ocr": {
+      "status": 200,
+      "seconds": 3.4425868899998022,
+      "synthetic_answer": "```json\n{\n  \"ALPHA\": \"AERO-7391\",\n  \"BETA\": \"NOVA-4826\",\n  \"GAMMA\": \"LUMA-1658\"\n}\n```",
+      "usage": {
+        "prompt_tokens": 3644,
+        "completion_tokens": 55,
+        "total_tokens": 3699
+      }
+    },
+    "eight_native_2k": {
+      "status": 200,
+      "seconds": 18.164801689999877,
+      "synthetic_answer": "To solve this, we need to extract two specific codes from the provided screenshots:\n\n1.  **ALPHA from the first screenshot:**\n    -   The first screenshot is labeled \"Operations dashboard / document 0\".\n    -   On this page, the text \"ALPHA: AERO-7391\" is visible in the upper-left section.\n    -   Therefore, the ALPHA code from the first screenshot is **AERO-7391**.\n\n2.  **GAMMA from the eighth screenshot:**\n    -   The eighth screenshot is labeled \"Operations dashboard / document 7\".\n    -   On this page, the text \"GAMMA: LUMA-1665\" is visible in the bottom-right section.\n    -   Therefore, the GAMMA code from the eighth screenshot is **LUMA-1665**.\n\n---\n\nThe exact codes are:\n-   ALPHA: **AERO-7391**\n-   GAMMA: **LUMA-1665**",
+      "usage": {
+        "prompt_tokens": 28887,
+        "completion_tokens": 221,
+        "total_tokens": 29108
+      }
+    },
+    "33_images": {
+      "status": 400
+    },
+    "oversize": {
+      "status": 400
+    },
+    "pixel_sum": {
+      "status": 400
+    },
+    "third_vision": {
+      "status": 429
+    },
+    "text_during_two_vision": {
+      "status": 200,
+      "seconds": 0.34366977198806126,
+      "synthetic_answer": "391",
+      "usage": {
+        "prompt_tokens": 38,
+        "completion_tokens": 4,
+        "total_tokens": 42
+      }
+    },
+    "after_cancel": {
+      "status": 200,
+      "seconds": 0.9115546679968247,
+      "synthetic_answer": "AERO-7391",
+      "usage": {
+        "prompt_tokens": 3630,
+        "completion_tokens": 8,
+        "total_tokens": 3638
+      }
+    },
+    "health": 200
+  },
+  "historical_core_fix_mixed": {
+    "before": {
+      "long": {
+        "label": "mixed-long",
+        "prompt_sha256": "e23943ee07f6f8643cec0338d4b67804e57b0f6cbc0e723501df5ec8a697dbe9",
+        "expected": {
+          "ALPHA": "88cdab459304",
+          "BETA": "da34ba85228e",
+          "GAMMA": "e24ccc189239"
+        },
+        "text": "",
+        "first_content_s": null,
+        "first_token_s": null,
+        "done": false,
+        "elapsed_s": 47.65188708200003,
+        "health": "HTTP Error 503: Service Unavailable",
+        "retrieval": {
+          "ALPHA": false,
+          "BETA": false,
+          "GAMMA": false
+        },
+        "passed": false,
+        "tokenizer_count": 259824
+      },
+      "short": {
+        "label": "mixed-short",
+        "prompt_sha256": "d855d60aff8d09fb2228f2c83fe4ffd2bd7b77cd2b6a50ae3e4dcb3459c7b420",
+        "expected": {
+          "product": 391
+        },
+        "text": "",
+        "first_content_s": null,
+        "first_token_s": null,
+        "done": false,
+        "elapsed_s": 42.66082275199733,
+        "health": "HTTP Error 503: Service Unavailable",
+        "retrieval": {
+          "product": false
+        },
+        "passed": false
+      },
+      "health": "HTTP Error 503: Service Unavailable",
+      "short_finished_before_long_first_token": false
+    },
+    "after": {
+      "long": {
+        "label": "mixed-long",
+        "prompt_sha256": "e23943ee07f6f8643cec0338d4b67804e57b0f6cbc0e723501df5ec8a697dbe9",
+        "expected": {
+          "ALPHA": "88cdab459304",
+          "BETA": "da34ba85228e",
+          "GAMMA": "e24ccc189239"
+        },
+        "text": "{\"ALPHA\": \"88cdab459304\", \"BETA\": \"da34ba85228e\", \"GAMMA\": \"e24ccc189239\"}",
+        "first_content_s": 48.41294773700065,
+        "first_token_s": 48.41294600300171,
+        "done": true,
+        "finish_reason": "stop",
+        "elapsed_s": 48.77432872499776,
+        "health": 200,
+        "retrieval": {
+          "ALPHA": true,
+          "BETA": true,
+          "GAMMA": true
+        },
+        "passed": true,
+        "tokenizer_count": 259824,
+        "usage": {
+          "prompt_tokens": 259824,
+          "completion_tokens": 50,
+          "total_tokens": 259874,
+          "prompt_cache_hit_tokens": 0
+        }
+      },
+      "short": {
+        "label": "mixed-short",
+        "prompt_sha256": "d855d60aff8d09fb2228f2c83fe4ffd2bd7b77cd2b6a50ae3e4dcb3459c7b420",
+        "expected": {
+          "product": 391
+        },
+        "text": "{\"product\": 391}",
+        "first_content_s": 3.9510953790013446,
+        "first_token_s": 3.9510934409991023,
+        "done": true,
+        "finish_reason": "stop",
+        "elapsed_s": 4.338890683997306,
+        "health": 200,
+        "retrieval": {
+          "product": true
+        },
+        "passed": true,
+        "usage": {
+          "prompt_tokens": 73,
+          "completion_tokens": 9,
+          "total_tokens": 82,
+          "prompt_cache_hit_tokens": 0
+        }
+      },
+      "health": 200,
+      "short_finished_before_long_first_token": true
+    }
+  },
+  "historical_independent_256k": [
+    {
+      "label": "cold-260000-c2-0",
+      "prompt_sha256": "8e61b9c5d437515b68246d81a029a71801a8e131a67dd1c91cbedbba096aa9e4",
+      "expected": {
+        "ALPHA": "518b53a30220",
+        "BETA": "ceb4bc071aad",
+        "GAMMA": "a30829bba880"
+      },
+      "text": "{\"ALPHA\": \"518b53a30220\", \"BETA\": \"ceb4bc071aad\", \"GAMMA\": \"a30829bba880\"}",
+      "first_content_s": 86.17790097499528,
+      "first_token_s": 86.17789904999518,
+      "done": true,
+      "finish_reason": "stop",
+      "elapsed_s": 86.5592643639975,
+      "health": 200,
+      "retrieval": {
+        "ALPHA": true,
+        "BETA": true,
+        "GAMMA": true
+      },
+      "passed": true,
+      "tokenizer_count": 259810,
+      "usage": {
+        "prompt_tokens": 259810,
+        "completion_tokens": 50,
+        "total_tokens": 259860,
+        "prompt_cache_hit_tokens": 0
+      }
+    },
+    {
+      "label": "cold-260000-c2-1",
+      "prompt_sha256": "5c90d452326e0effade657a0e582572c95aa320c298e32b857434497cff70d8a",
+      "expected": {
+        "ALPHA": "191da1f7e49a",
+        "BETA": "508cd14c4f9e",
+        "GAMMA": "934c38fee6e6"
+      },
+      "text": "{\"ALPHA\": \"191da1f7e49a\", \"BETA\": \"508cd14c4f9e\", \"GAMMA\": \"934c38fee6e6\"}",
+      "first_content_s": 84.3099944469941,
+      "first_token_s": 84.30999247199361,
+      "done": true,
+      "finish_reason": "stop",
+      "elapsed_s": 86.41947777499445,
+      "health": 200,
+      "retrieval": {
+        "ALPHA": true,
+        "BETA": true,
+        "GAMMA": true
+      },
+      "passed": true,
+      "tokenizer_count": 259802,
+      "usage": {
+        "prompt_tokens": 259802,
+        "completion_tokens": 52,
+        "total_tokens": 259854,
+        "prompt_cache_hit_tokens": 0
+      }
+    }
+  ],
+  "historical_short_decode_185w": [
+    {
+      "concurrency": 1,
+      "context_target": 0,
+      "min_output_tokens": 512,
+      "wall_s": 3.4003012840039446,
+      "request_aggregate_tps": 150.5748924098592,
+      "health": 200
+    },
+    {
+      "concurrency": 2,
+      "context_target": 0,
+      "min_output_tokens": 512,
+      "wall_s": 4.017082502999983,
+      "request_aggregate_tps": 254.91136894382183,
+      "health": 200
+    },
+    {
+      "concurrency": 4,
+      "context_target": 0,
+      "min_output_tokens": 512,
+      "wall_s": 5.693066348001594,
+      "request_aggregate_tps": 359.7358391438558,
+      "health": 200
+    }
+  ]
+}

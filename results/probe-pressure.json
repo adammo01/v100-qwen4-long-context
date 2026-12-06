@@ -1,0 +1,19 @@
+{
+  "args": {
+    "prewarm": false,
+    "leave_mib": 320
+  },
+  "initial": {
+    "driver_free": 33683406848,
+    "total": 34072559616,
+    "allocated": 216576,
+    "reserved": 2097152
+  },
+  "before_launch": {
+    "driver_free": 334495744,
+    "total": 34072559616,
+    "allocated": 33349127680,
+    "reserved": 33351008256
+  },
+  "error": "Triton Error [CUDA]: out of memory"
+}
