@@ -1,0 +1,5 @@
+{"mode": "live", "wall_s": 6.526, "exit": 0, "calls": ["mcp__fastsh__read_batch"], "thinking": false, "correct": true, "listed": true, "connected": ["connected"], "turns": 2, "output": 78, "api_ms": 1462}
+{"mode": "native", "wall_s": 12.42, "exit": 0, "calls": ["Read", "Read"], "thinking": false, "correct": true, "listed": false, "connected": [], "turns": 3, "output": 139, "api_ms": 2217}
+{"mode": "staged", "wall_s": 8.43, "exit": 0, "calls": ["mcp__fastsh__read_batch"], "thinking": false, "correct": true, "listed": true, "connected": ["connected"], "turns": 2, "output": 84, "api_ms": 1892}
+{"mode": "staged", "wall_s": 9.609, "exit": 0, "calls": ["mcp__fastsh__read_batch"], "thinking": false, "correct": true, "listed": true, "connected": ["connected"], "turns": 2, "output": 78, "api_ms": 2177}
+{"mode": "native", "wall_s": 9.271, "exit": 0, "calls": ["Read", "Read"], "thinking": false, "correct": true, "listed": false, "connected": [], "turns": 3, "output": 139, "api_ms": 3950}

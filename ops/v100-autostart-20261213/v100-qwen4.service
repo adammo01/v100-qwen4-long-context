@@ -1,0 +1,18 @@
+[Unit]
+Description=Start verified Qwen4 TP2 DFlash2 profile and bounded recovery at boot
+Requires=v100-hbm-unlock.service
+After=network.target v100-hbm-unlock.service
+Before=v100-api-gateway.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/ubuntu
+ExecStart=/usr/bin/python3 -u /home/ubuntu/v100-autostart-20261213/boot.py
+TimeoutStartSec=900
+KillMode=process
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

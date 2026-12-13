@@ -1,0 +1,41 @@
+{
+  "cold_mcp_ms": 846.434,
+  "median_ms": {
+    "fastsh_batch": 37.084,
+    "bash_grouped": 438.862,
+    "bash_separate": 750.358
+  },
+  "samples_ms": {
+    "fastsh_batch": [
+      37.627,
+      37.084,
+      26.077,
+      28.035,
+      40.856,
+      38.613,
+      32.344
+    ],
+    "bash_grouped": [
+      390.671,
+      438.779,
+      404.002,
+      471.152,
+      547.225,
+      438.862,
+      567.03
+    ],
+    "bash_separate": [
+      636.791,
+      686.08,
+      671.522,
+      839.635,
+      763.135,
+      804.59,
+      750.358
+    ]
+  },
+  "equivalent": true,
+  "guard": true,
+  "invalidation": true,
+  "rejects": 8
+}
