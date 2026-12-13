@@ -1,0 +1,1 @@
+{"task": "ts03-overshoot", "class": "翻月过头", "run": 1, "url": "http://192.168.1.53:8080/v1/chat/completions", "pass": false, "steps": 24, "prelude": 0, "ledger": 0, "stops": 0, "max_repeat": 5, "secs": 237.4, "after": {"result": "未提交", "commit": null, "inp": {"s": "2026-02-01", "e": "2025-11-30"}}, "err": null, "sessions": ["10a7fca93a19ff73"]}

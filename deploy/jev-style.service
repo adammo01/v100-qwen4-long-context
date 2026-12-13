@@ -1,0 +1,19 @@
+[Unit]
+Description=JevStyle 0.8B decision model (CPU) for think routing
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=HF_ENDPOINT=https://hf-mirror.com
+Environment=CUDA_VISIBLE_DEVICES=
+ExecStart=/home/ubuntu/jev/.venv/bin/jev-style serve --release 0.8b
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=300
+StandardOutput=append:/home/ubuntu/logs/jev-style.log
+StandardError=append:/home/ubuntu/logs/jev-style.log
+
+[Install]
+WantedBy=multi-user.target

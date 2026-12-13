@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>日期区间靶场</title>
+<style>
+  body{font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;margin:40px;color:#1f2329;background:#f7f8fa}
+  .card{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:24px;max-width:720px}
+  h1{font-size:17px;margin:0 0 4px}
+  .hint{color:#646a73;font-size:12px;margin-bottom:18px}
+  .row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+  .field{flex:1 1 240px}
+  .field label{display:block;font-size:12px;color:#646a73;margin-bottom:6px}
+  .field input{width:100%;box-sizing:border-box;height:34px;padding:0 10px;border:1px solid #d0d3d9;border-radius:6px;background:#fff;cursor:pointer}
+  .field input:focus{outline:2px solid #d6e4ff;border-color:#4e83fd}
+  button{height:34px;padding:0 16px;border:1px solid #d0d3d9;border-radius:6px;background:#fff;cursor:pointer;font-size:14px}
+  button.primary{background:#4e83fd;border-color:#4e83fd;color:#fff}
+  #result{margin-top:18px;padding:12px;border-radius:8px;background:#f2f3f5;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+  .pop{position:absolute;z-index:99;width:302px;background:#fff;border:1px solid #e3e6eb;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:10px}
+  .pop.hidden{display:none}
+  .pop .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px}
+  .pop .hd .nav{width:28px;height:28px;padding:0}
+  .pop .hd .sel{flex:1;display:flex;gap:6px}
+  .pop .hd .sel button{height:28px;padding:0 8px;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .grid span{text-align:center;font-size:11px;color:#8f959e;padding:2px 0}
+  .grid button{height:30px;padding:0;border:none;background:transparent;font-size:13px;border-radius:4px}
+  .grid button:hover{background:#f2f3f5}
+  .grid button.dim{color:#c0c4cc}
+  .opts{position:absolute;z-index:100;background:#fff;border:1px solid #e3e6eb;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.14);max-height:220px;overflow:auto;padding:4px}
+  .opts.hidden{display:none}
+  .opts button{display:block;width:100%;text-align:left;height:28px;border:none;background:transparent;font-size:13px}
+  .opts button:hover{background:#f2f3f5}
+  .warn{color:#8f959e;font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>发票查询（靶场复刻）</h1>
+  <div class="hint">只读日期控件：日期由组件状态渲染；提交后结果显示在下方。</div>
+
+  <div class="row">
+    <div class="field"><label>开始日期</label><input id="f-start" readonly placeholder="开始日期" autocomplete="off"></div>
+    <div class="field"><label>结束日期</label><input id="f-end" readonly placeholder="结束日期" autocomplete="off"></div>
+  </div>
+
+  <button id="btn-submit" class="primary">提交</button>
+  <button id="btn-reset">重置</button>
+
+  <div id="result">未提交</div>
+  <div class="warn">提示：输入框是只读的，直接赋值不会改变组件状态。</div>
+</div>
+
+<div id="pop" class="pop hidden"></div>
+<div id="opts" class="opts hidden"></div>
+
+<script>
+(function () {
+  // 组件状态：页面显示与提交结果都从这里来。直接改 input.value 不会影响它。
+  var S = { start: null, end: null };
+  var openFor = null;          // 'start' | 'end'
+  var view = { y: 0, m: 0 };   // 面板当前年月
+
+  var pop = document.getElementById('pop');
+  var opts = document.getElementById('opts');
+  var fStart = document.getElementById('f-start');
+  var fEnd = document.getElementById('f-end');
+  var result = document.getElementById('result');
+  var YEARS = [];
+  for (var y = 2016; y <= 2036; y++) YEARS.push(y);
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function iso(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  function daysIn(y, m) { return new Date(y, m, 0).getDate(); }
+
+  function render() {
+    fStart.value = S.start || '';
+    fEnd.value = S.end || '';
+    document.body.dataset.state = JSON.stringify(S);
+  }
+
+  function closeAll() {
+    pop.classList.add('hidden');
+    opts.classList.add('hidden');
+    openFor = null;
+  }
+
+  function openPanel(which) {
+    var cur = S[which];
+    if (cur) {
+      view.y = +cur.slice(0, 4); view.m = +cur.slice(5, 7);
+    } else {
+      var now = new Date(); view.y = now.getFullYear(); view.m = now.getMonth() + 1;
+    }
+    openFor = which;
+    drawPanel();
+    var r = (which === 'start' ? fStart : fEnd).getBoundingClientRect();
+    pop.style.left = Math.round(r.left + window.scrollX) + 'px';
+    pop.style.top = Math.round(r.bottom + window.scrollY + 4) + 'px';
+    pop.classList.remove('hidden');
+  }
+
+  function drawPanel() {
+    var first = new Date(view.y, view.m - 1, 1).getDay();   // 0=Sun
+    var total = daysIn(view.y, view.m);
+    var prevTotal = daysIn(view.y, view.m === 1 ? 12 : view.m - 1);
+    var cells = [];
+    for (var i = 0; i < first; i++) cells.push({ d: prevTotal - first + 1 + i, dim: true });
+    for (var d = 1; d <= total; d++) cells.push({ d: d, dim: false });
+    while (cells.length % 7 !== 0 || cells.length < 42) cells.push({ d: cells.length - first - total + 1, dim: true });
+
+    var html = '<div class="hd">'
+      + '<button class="nav" data-yr="-1">&lsaquo;</button>'
+      + '<div class="sel"><button id="p-year">' + view.y + ' 年</button>'
+      + '<button id="p-month">' + view.m + ' 月</button></div>'
+      + '<button class="nav" data-yr="1">&rsaquo;</button>'
+      + '</div><div class="grid">';
+    ['日', '一', '二', '三', '四', '五', '六'].forEach(function (w) { html += '<span>' + w + '</span>'; });
+    cells.forEach(function (c) {
+      html += '<button class="' + (c.dim ? 'dim' : '') + '" data-day="' + (c.dim ? '' : c.d) + '">' + c.d + '</button>';
+    });
+    html += '</div>';
+    pop.innerHTML = html;
+
+    // 关键：日期单元格只接受真实点击（合成 click / .click() 一律忽略）
+    pop.querySelectorAll('.grid button').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        if (!e.isTrusted) return;                 // ← 复刻 TDesign 行为
+        var d = b.getAttribute('data-day');
+        if (!d) return;
+        S[openFor] = iso(view.y, view.m, +d);
+        closeAll();
+        render();
+      });
+    });
+    pop.querySelectorAll('.nav').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        view.m += +b.getAttribute('data-yr');
+        if (view.m < 1) { view.m = 12; view.y--; }
+        if (view.m > 12) { view.m = 1; view.y++; }
+        drawPanel();
+      });
+    });
+    // 年月下拉：同样只接受真实点击
+    pop.querySelector('#p-year').addEventListener('click', function (e) {
+      showOpts(YEARS.map(String), function (v) { view.y = +v; drawPanel(); }, pop.querySelector('#p-year'));
+    });
+    pop.querySelector('#p-month').addEventListener('click', function (e) {
+      var arr = []; for (var i = 1; i <= 12; i++) arr.push(i + ' 月');
+      showOpts(arr, function (v) { view.m = parseInt(v, 10); drawPanel(); }, pop.querySelector('#p-month'));
+    });
+  }
+
+  function showOpts(list, onPick, anchor) {
+    opts.innerHTML = '';
+    list.forEach(function (v) {
+      var b = document.createElement('button');
+      b.textContent = v;
+      b.addEventListener('click', function (e) {
+        onPick(v);
+        opts.classList.add('hidden');
+      });
+      opts.appendChild(b);
+    });
+    var r = anchor.getBoundingClientRect();
+    opts.style.left = Math.round(r.left + window.scrollX) + 'px';
+    opts.style.top = Math.round(r.bottom + window.scrollY + 2) + 'px';
+    opts.classList.remove('hidden');
+  }
+
+  // 打开面板也要求真实点击
+  [[fStart, 'start'], [fEnd, 'end']].forEach(function (pair) {
+    pair[0].addEventListener('mousedown', function (e) {
+      // 与真实 TDesign 对齐：打开面板不要求 trusted（实测合成 mousedown 即可）
+      // 不做 toggle：真实组件里再点一次同一个输入框不会关面板。
+      if (openFor === pair[1] && !pop.classList.contains('hidden')) return;
+      closeAll();
+      openPanel(pair[1]);
+    });
+  });
+
+  document.getElementById('btn-submit').addEventListener('click', function (e) {
+    if (!e.isTrusted) return;
+    if (!S.start || !S.end) { result.textContent = '提交失败：请先选择开始和结束日期'; return; }
+    result.textContent = '查询结果：' + S.start + ' ~ ' + S.end
+      + '\n合计金额：88,000.00 元  合计税额：880.00 元';
+    document.body.dataset.committed = S.start + '~' + S.end;
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', function (e) {
+    if (!e.isTrusted) return;
+    S.start = null; S.end = null;
+    result.textContent = '未提交';
+    delete document.body.dataset.committed;
+    closeAll();
+    render();
+  });
+
+  document.addEventListener('mousedown', function (e) {
+    if (!e.isTrusted) return;
+    // #opts 是弹层的一部分（TDesign 里它被 portal 到 body，但逻辑上仍属面板）。
+    // 早期版本漏了 opts.contains，导致"点年份选项"被当成"点外部"→ 整个面板被关掉，
+    // 实测把模型正确的操作序列判成了失败。
+    if (pop.contains(e.target) || opts.contains(e.target)) return;
+    if (e.target === fStart || e.target === fEnd) return;
+    closeAll();
+  });
+
+  // 初始值来自 URL（?s=YYYY-MM-DD&e=YYYY-MM-DD）。
+  // 🔴 2026-11-30 教训：早先用 window.__seed 暴露给页面，模型读页面源码后直接调它改状态，
+  // 绕过全部 UI —— 测试装置泄露成了捷径。初始值必须只能从加载时的查询参数来。
+  (function initFromQuery() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var a = q.get('s'), b = q.get('e');
+      if (a && /^\d{4}-\d{2}-\d{2}$/.test(a)) S.start = a;
+      if (b && /^\d{4}-\d{2}-\d{2}$/.test(b)) S.end = b;
+    } catch (err) { /* 无查询参数即空状态 */ }
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/indexer_qsa.py", line 407, in forward
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     return qsa_select_paged_tokens(
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]            ^^^^^^^^^^^^^^^^^^^^^^^^
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py", line 1762, in qsa_select_paged_tokens
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     and _qsa_select_by_request(
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]         ^^^^^^^^^^^^^^^^^^^^^^^
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py", line 1691, in _qsa_select_by_request
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     qsa_select_paged_tokens(
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py", line 1961, in qsa_select_paged_tokens
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     logits, visible_blocks = qsa_mqa_paged(
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]                              ^^^^^^^^^^^^^^
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py", line 1332, in qsa_mqa_paged
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     _qsa_mqa_paged_kernel[
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/comfy-venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/comfy-venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 744, in run
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     kernel.run(grid_0, grid_1, grid_2, stream, kernel.function, kernel.packed_metadata, launch_metadata,
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]   File "/home/ubuntu/comfy-venv/lib/python3.12/site-packages/triton/backends/nvidia/driver.py", line 713, in __call__
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151]     self.launch(gridX, gridY, gridZ, stream, function, self.launch_cooperative_grid, self.launch_pdl,
+(Worker_TP1 pid=403789) ERROR 12-05 23:56:02 [multiproc_executor.py:1151] RuntimeError: Triton Error [CUDA]: out of memory

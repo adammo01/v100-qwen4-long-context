@@ -1,0 +1,73 @@
+[
+  {
+    "model": "dealignai/Qwen4-35B-A3B-UNCENSORED-NVFP4",
+    "revision": "d5c7e9e04dd78be803bea6836f82159aa1dc822e",
+    "license": "other",
+    "model_type": "qwen4_moe",
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "context": 1048576,
+    "quant_method": "modelopt",
+    "quant_algo": "MIXED_PRECISION",
+    "quant_algorithms": [
+      "FP8",
+      "NVFP4"
+    ],
+    "bytes": 46877854900,
+    "tensor_count": 124267,
+    "mtp_tensor_count": 31,
+    "ple_tensor_count": 138,
+    "status": "metadata only; V100 loading and quality not tested",
+    "same_keys_as_installed": true,
+    "config_diff_vs_installed": [
+      "transformers_version"
+    ]
+  },
+  {
+    "model": "kitaniai/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "revision": "1f035c5491ca519bee0a4d1df515883cd082c9bc",
+    "license": "apache-2.0",
+    "model_type": "qwen4_moe",
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "context": 1048576,
+    "quant_method": "modelopt",
+    "quant_algo": "MIXED_PRECISION",
+    "quant_algorithms": [
+      "FP8",
+      "NVFP4"
+    ],
+    "bytes": 46861194748,
+    "tensor_count": 124267,
+    "mtp_tensor_count": 31,
+    "ple_tensor_count": 138,
+    "status": "metadata only; V100 loading and quality not tested",
+    "same_keys_as_installed": true,
+    "config_diff_vs_installed": []
+  },
+  {
+    "model": "RadixArk/Qwen4-35B-A3B-NVFP4",
+    "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+    "license": "apache-2.0",
+    "model_type": "qwen4_moe",
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "context": 1048576,
+    "quant_method": "modelopt",
+    "quant_algo": "MIXED_PRECISION",
+    "quant_algorithms": [
+      "FP8",
+      "NVFP4"
+    ],
+    "bytes": 46861194748,
+    "tensor_count": 124267,
+    "mtp_tensor_count": 31,
+    "ple_tensor_count": 138,
+    "status": "metadata only; V100 loading and quality not tested",
+    "same_keys_as_installed": true,
+    "config_diff_vs_installed": []
+  }
+]

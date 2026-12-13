@@ -1,0 +1,3 @@
+{"i": 0, "pid": 1469555, "prompt": 258050, "cached": 0, "out": 88, "prefill_s": 34.62533304799581, "thinking": true, "correct": true, "low_mib": [11, 11]}
+{"i": 1, "pid": 1469555, "prompt": 258050, "cached": 258048, "out": 88, "prefill_s": 0.27066861602361314, "thinking": true, "correct": true, "low_mib": [5751, 5751]}
+{"i": 2, "pid": 1469555, "prompt": 258050, "cached": 258048, "out": 88, "prefill_s": 0.2701929740142077, "thinking": true, "correct": true, "low_mib": [5751, 5751]}

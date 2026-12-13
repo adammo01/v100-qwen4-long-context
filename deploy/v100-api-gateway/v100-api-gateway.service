@@ -1,0 +1,16 @@
+[Unit]
+Description=V100 API gateway (Bearer auth + streaming proxy to vLLM :8084)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/v100-api-gateway
+ExecStart=%h/vllm-venv/bin/python %h/v100-api-gateway/gateway.py
+Restart=always
+RestartSec=3
+StandardOutput=append:%h/v100-api-gateway/gateway.log
+StandardError=append:%h/v100-api-gateway/gateway.log
+
+[Install]
+WantedBy=default.target

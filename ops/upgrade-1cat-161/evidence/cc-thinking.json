@@ -1,0 +1,37 @@
+{
+  "enabled": {
+    "block_types": [
+      "thinking",
+      "text"
+    ],
+    "stop_reason": "end_turn"
+  },
+  "disabled": {
+    "block_types": [
+      "thinking",
+      "text"
+    ],
+    "stop_reason": "end_turn"
+  },
+  "stream": {
+    "stream_block_types": [
+      "thinking",
+      "text"
+    ],
+    "thinking_chars": 44,
+    "text_chars": 87,
+    "stop_reason": "end_turn",
+    "thinking_visible": true
+  },
+  "tool_roundtrip": {
+    "first_blocks": [
+      "thinking",
+      "tool_use"
+    ],
+    "final_blocks": [
+      "thinking",
+      "text"
+    ],
+    "stop_reason": "end_turn"
+  }
+}

@@ -1,0 +1,46 @@
+nvbandwidth Version: v0.11.0
+Built from Git version: 
+
+CUDA Runtime Version: 12.9 (12090)
+CUDA Driver Version (API): 13.0 (13000)
+Driver Version: 580.178.04
+
+v100-s23
+Device 0: Tesla V100-SXM2-32GB (00000000:02:00)
+Device 1: Tesla V100-SXM2-32GB (00000000:03:00)
+
+Running device_local_copy.
+memcpy CE local GPU(column) bandwidth (GB/s)
+           0         1
+ 0    816.92    816.92
+
+SUM device_local_copy 1633.84
+COEFFICIENT_OF_VARIATION device_local_copy 0.000116
+
+Running device_local_copy_sm.
+memcpy SM local GPU(column) bandwidth (GB/s)
+           0         1
+ 0    758.07    759.57
+
+SUM device_local_copy_sm 1517.64
+COEFFICIENT_OF_VARIATION device_local_copy_sm 0.002450
+
+Running device_local_read_sm.
+memcpy SM local GPU(column) read-only bandwidth (GB/s)
+           0         1
+ 0    885.75    886.35
+
+SUM device_local_read_sm 1772.10
+COEFFICIENT_OF_VARIATION device_local_read_sm 0.001030
+
+Running device_local_write_sm.
+memcpy SM local GPU(column) write-only bandwidth (GB/s)
+           0         1
+ 0    845.01    851.88
+
+SUM device_local_write_sm 1696.89
+COEFFICIENT_OF_VARIATION device_local_write_sm 0.003683
+
+NOTE: The reported results may not reflect the full capabilities of the platform.
+Performance can vary with software drivers, hardware clocks, and system topology.
+

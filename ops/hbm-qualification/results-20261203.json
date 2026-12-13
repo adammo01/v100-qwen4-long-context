@@ -1,0 +1,270 @@
+{
+  "completed": "2026-12-03T11:32:23.168624+08:00",
+  "decision": "stock clocks retained; 972 MHz not adopted",
+  "serving_latency_reduction_percent": 0.6943519393947575,
+  "adoption_threshold_percent": 5,
+  "metrics": {
+    "stock-before-full": {
+      "phase": "stock-before-full",
+      "status": "passed",
+      "cold-4000": {
+        "samples": 3,
+        "median_tok_s": 1771.9,
+        "median_client_seconds": 2.5899284179999995
+      },
+      "cold-16000": {
+        "samples": 3,
+        "median_tok_s": 1823.0,
+        "median_client_seconds": 9.666656927000076
+      },
+      "decode": {
+        "samples": 3,
+        "median_tok_s": 201.4,
+        "median_client_seconds": 2.735567123999772
+      },
+      "coding": {
+        "samples": 3,
+        "median_tok_s": 166.7,
+        "median_client_seconds": 8.012320937999903
+      }
+    },
+    "hbm-972": {
+      "phase": "hbm-972",
+      "status": "passed",
+      "cold-4000": {
+        "samples": 3,
+        "median_tok_s": 1603.6,
+        "median_client_seconds": 2.860063340999659
+      },
+      "cold-16000": {
+        "samples": 3,
+        "median_tok_s": 1739.2,
+        "median_client_seconds": 10.173296694000783
+      },
+      "decode": {
+        "samples": 3,
+        "median_tok_s": 216.5,
+        "median_client_seconds": 2.5303004459992735
+      },
+      "coding": {
+        "samples": 3,
+        "median_tok_s": 179.2,
+        "median_client_seconds": 7.4826576810000915
+      }
+    },
+    "stock-after-full": {
+      "phase": "stock-after-full",
+      "status": "passed",
+      "cold-4000": {
+        "samples": 3,
+        "median_tok_s": 1575.9,
+        "median_client_seconds": 2.909395018000396
+      },
+      "cold-16000": {
+        "samples": 3,
+        "median_tok_s": 1712.4,
+        "median_client_seconds": 10.296034384999984
+      },
+      "decode": {
+        "samples": 3,
+        "median_tok_s": 201.3,
+        "median_client_seconds": 2.7067903089991887
+      },
+      "coding": {
+        "samples": 3,
+        "median_tok_s": 166.7,
+        "median_client_seconds": 8.034446108999873
+      }
+    },
+    "mixed-stock": {
+      "phase": "mixed-stock",
+      "status": "passed",
+      "mixed": {
+        "samples": 3,
+        "median_tok_s": 149.3,
+        "median_client_seconds": 33.99082361700039
+      }
+    },
+    "mixed-972": {
+      "phase": "mixed-972",
+      "status": "passed",
+      "mixed": {
+        "samples": 3,
+        "median_tok_s": 159.8,
+        "median_client_seconds": 33.754807673999494
+      }
+    }
+  },
+  "different_output_hashes": {
+    "hbm-972_vs_stock-before-full": [],
+    "stock-after-full_vs_stock-before-full": [],
+    "mixed-972_vs_mixed-stock": []
+  },
+  "memory_tests": [
+    {
+      "log": "mem-67-gpu0.log",
+      "gpu": 0,
+      "patterns": 753,
+      "mismatches": 0,
+      "triad_GBps": 601.907
+    },
+    {
+      "log": "mem-67-gpu1.log",
+      "gpu": 1,
+      "patterns": 752,
+      "mismatches": 0,
+      "triad_GBps": 598.214
+    },
+    {
+      "log": "mem-72-gpu0.log",
+      "gpu": 0,
+      "patterns": 1605,
+      "mismatches": 0,
+      "triad_GBps": 666.129
+    },
+    {
+      "log": "mem-72-gpu1.log",
+      "gpu": 1,
+      "patterns": 1604,
+      "mismatches": 0,
+      "triad_GBps": 662.947
+    },
+    {
+      "log": "mem-stock-after-gpu0.log",
+      "gpu": 0,
+      "patterns": 733,
+      "mismatches": 0,
+      "triad_GBps": 575.122
+    },
+    {
+      "log": "mem-stock-after-gpu1.log",
+      "gpu": 1,
+      "patterns": 733,
+      "mismatches": 0,
+      "triad_GBps": 574.394
+    },
+    {
+      "log": "mem-stock-gpu0.log",
+      "gpu": 0,
+      "patterns": 733,
+      "mismatches": 0,
+      "triad_GBps": 576.528
+    },
+    {
+      "log": "mem-stock-gpu1.log",
+      "gpu": 1,
+      "patterns": 733,
+      "mismatches": 0,
+      "triad_GBps": 575.691
+    }
+  ],
+  "initial_health": [
+    {
+      "ecc.errors.corrected.volatile.total": 0,
+      "ecc.errors.uncorrected.volatile.total": 0,
+      "ecc.errors.corrected.aggregate.total": 0,
+      "ecc.errors.uncorrected.aggregate.total": 0,
+      "retired_pages.single_bit_ecc.count": 0,
+      "retired_pages.double_bit.count": 0
+    },
+    {
+      "ecc.errors.corrected.volatile.total": 0,
+      "ecc.errors.uncorrected.volatile.total": 0,
+      "ecc.errors.corrected.aggregate.total": 0,
+      "ecc.errors.uncorrected.aggregate.total": 0,
+      "retired_pages.single_bit_ecc.count": 1,
+      "retired_pages.double_bit.count": 0
+    }
+  ],
+  "final_health": [
+    {
+      "ecc.errors.corrected.volatile.total": 0,
+      "ecc.errors.uncorrected.volatile.total": 0,
+      "ecc.errors.corrected.aggregate.total": 0,
+      "ecc.errors.uncorrected.aggregate.total": 0,
+      "retired_pages.single_bit_ecc.count": 0,
+      "retired_pages.double_bit.count": 0
+    },
+    {
+      "ecc.errors.corrected.volatile.total": 0,
+      "ecc.errors.uncorrected.volatile.total": 0,
+      "ecc.errors.corrected.aggregate.total": 0,
+      "ecc.errors.uncorrected.aggregate.total": 0,
+      "retired_pages.single_bit_ecc.count": 1,
+      "retired_pages.double_bit.count": 0
+    }
+  ],
+  "new_xid_lines": [],
+  "final_api": {
+    "time": "2026-12-03T11:31:42.847944+08:00",
+    "checks": [
+      {
+        "port": 8082,
+        "path": "/health",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      {
+        "port": 8082,
+        "path": "/v1/models",
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "created": 1796268702,
+              "id": "qwen3.8-27b",
+              "object": "model",
+              "owned_by": "ninfer"
+            }
+          ],
+          "object": "list"
+        }
+      },
+      {
+        "port": 8080,
+        "path": "/health",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      {
+        "port": 8080,
+        "path": "/v1/models",
+        "status": 200,
+        "body": {
+          "data": [
+            {
+              "created": 1796268702,
+              "id": "qwen3.8-27b",
+              "object": "model",
+              "owned_by": "ninfer"
+            }
+          ],
+          "object": "list"
+        }
+      }
+    ],
+    "production_request": {
+      "answer": "391",
+      "correct": true
+    }
+  },
+  "config_verification": {
+    "checked_config_files": 9,
+    "changed": []
+  },
+  "upstream_commit": "3cf45c25de06b7cce7c26722f906d30d786ad2ae",
+  "agent_sha256": "44cb31518a8f1e279bd32f5958a3aa64cf7f4946dd2158b9d5fa68768beb2d86",
+  "cuda_test_sha256": "71205d445dbdb9c40ad12665d3adf27e5bb9c3d0b06023b3f18f234ec29b3521",
+  "production_backup_sha256": "021b61bd82ecd8e3c830375addcb62007e90ff062bbfd7ae9e34afd6cb59c26e",
+  "limitations": [
+    "Short qualification, not a 24h stability certification.",
+    "Coder390/NInfer tested; Strata not switched or benchmarked.",
+    "Code syntax checked; generated unittest suites not executed.",
+    "262144 configured context unchanged; mixed benchmark uses about 34K tokens."
+  ],
+  "final_metered_clocks": "02:00.0 · V100-SXM2-32GB · 877.5 MHz (NDIV 65) · metered 877.5\n03:00.0 · V100-SXM2-32GB · 877.5 MHz (NDIV 65) · metered 877.5"
+}

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>并发压测 · V100-S23</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d;
+    --txt:#c9d1d9; --dim:#8b949e; --accent:#58a6ff; --ok:#3fb950;
+    --warn:#d29922; --bad:#f85149; --purple:#bc8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:14px/1.5 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:14px 20px;
+         border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.3px}
+  header .sub{color:var(--dim);font-size:12px}
+  header a{margin-left:auto;color:var(--accent);text-decoration:none;font-size:13px;
+           padding:6px 12px;border:1px solid var(--line);border-radius:6px}
+  header a:hover{background:var(--panel2)}
+
+  .wrap{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+
+  .ctrl{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));
+        gap:16px 22px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--dim);letter-spacing:.2px}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  input[type=number],input[type=text],select{
+    background:var(--bg);color:var(--txt);border:1px solid var(--line);
+    border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit;width:100%}
+  input[type=number]{width:88px}
+  select{cursor:pointer}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+        border-radius:6px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+  .chip:hover{border-color:var(--accent)}
+  .chip.on{background:rgba(88,166,255,.16);border-color:var(--accent);color:var(--accent)}
+  .btn{border:none;border-radius:6px;padding:9px 20px;font-size:13px;font-weight:600;
+       cursor:pointer;font-family:inherit}
+  .btn.go{background:var(--accent);color:#05121f}
+  .btn.go:disabled{background:#21334a;color:#5d6b7d;cursor:not-allowed}
+  .btn.stop{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+  .btn.stop:disabled{color:#5d3b3b;border-color:#3d2b2b;cursor:not-allowed}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+         gap:12px;margin:16px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .stat .k{font-size:11px;color:var(--dim);letter-spacing:.4px;text-transform:uppercase}
+  .stat .v{font-size:22px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:12px;font-weight:400;color:var(--dim);margin-left:3px}
+  .v.accent{color:var(--accent)} .v.ok{color:var(--ok)}
+  .v.warn{color:var(--warn)} .v.purple{color:var(--purple)}
+  .stat.live{border-color:rgba(88,166,255,.45)}
+  .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;
+         background:var(--accent);margin-left:6px;vertical-align:middle;
+         animation:p 1s infinite}
+  @keyframes p{0%,100%{opacity:.25}50%{opacity:1}}
+
+  h2{font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.5px;
+     text-transform:uppercase;margin:22px 0 10px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .card.run{border-color:rgba(88,166,255,.5)}
+  .card.ok{border-color:rgba(63,185,80,.45)}
+  .card.err{border-color:rgba(248,81,73,.5)}
+  .card .hd{display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}
+  .card .idx{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .card .theme{color:var(--txt);font-size:12px;font-weight:600}
+  .card .st{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:99px;
+            background:var(--panel2);color:var(--dim);white-space:nowrap}
+  .st.run{background:rgba(88,166,255,.15);color:var(--accent)}
+  .st.ok{background:rgba(63,185,80,.15);color:var(--ok)}
+  .st.err{background:rgba(248,81,73,.15);color:var(--bad)}
+  .st.trunc{background:rgba(210,153,34,.15);color:var(--warn)}
+  .card .metrics{display:flex;gap:14px;font-size:12px;color:var(--dim);
+                 font-variant-numeric:tabular-nums;flex-wrap:wrap}
+  .card .metrics b{color:var(--txt);font-weight:600}
+  .bar{height:4px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:var(--accent);
+           border-radius:99px;transition:width .2s}
+  .card iframe{width:100%;height:340px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .empty{color:var(--dim);font-size:13px;padding:26px;text-align:center;
+         border:1px dashed var(--line);border-radius:10px}
+  .note{font-size:11px;color:var(--dim);margin-top:12px;line-height:1.8}
+  .err-line{font-size:11px;color:var(--bad);word-break:break-all}
+  .hint{font-size:11px;color:var(--warn)}
+</style>
+</head>
+<body>
+<header>
+  <h1>并发压测</h1>
+  <span class="sub">V100-S23 · 2×V100-SXM2-32GB · NVLink</span>
+  <a href="/" target="_blank" rel="noopener">监控面板 ↗</a>
+</header>
+
+<div class="wrap">
+  <div class="ctrl">
+    <div class="field">
+      <label>并发数（路）</label>
+      <div class="row">
+        <input type="number" id="n" value="8" min="1" max="32">
+        <button class="chip" data-n="1">1</button>
+        <button class="chip" data-n="4">4</button>
+        <button class="chip on" data-n="8">8</button>
+        <button class="chip" data-n="16">16</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>上下文（每路 prompt）</label>
+      <div class="row">
+        <select id="ctx" style="flex:1">
+          <option value="short" selected>短 ~500 tok</option>
+          <option value="mid">中 ~8K tok</option>
+          <option value="long">长 ~32K tok</option>
+          <option value="custom">自定义</option>
+        </select>
+        <input type="number" id="ctxCustom" value="8000" min="100" max="120000"
+               style="width:105px;display:none">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>输出上限（max_tokens/路）</label>
+      <div class="row">
+        <input type="number" id="out" value="512" min="16" max="16384">
+        <button class="chip" data-out="512">512</button>
+        <button class="chip" data-out="1024">1024</button>
+        <button class="chip" data-out="4096">4096</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>任务类型</label>
+      <select id="mode">
+        <option value="count">数数 — 测纯吞吐（强制打满）</option>
+        <option value="game">小游戏 HTML — 每路不同主题，可当场渲染</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>&nbsp;</label>
+      <div class="row">
+        <button class="btn go" id="go">开始压测</button>
+        <button class="btn stop" id="stop" disabled>停止</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat live"><div class="k">含等待吞吐 <span class="pulse" id="pulse" style="display:none"></span></div>
+      <div class="v accent" id="s-agg">—</div></div>
+    <div class="stat"><div class="k">纯解码吞吐</div><div class="v" id="s-dec">—</div></div>
+    <div class="stat"><div class="k">TTFT 中位 / 最大</div><div class="v" id="s-ttft">—</div></div>
+    <div class="stat"><div class="k">总 token</div><div class="v" id="s-tok">—</div></div>
+    <div class="stat"><div class="k">已用时</div><div class="v" id="s-wall">—</div></div>
+    <div class="stat"><div class="k">完成</div><div class="v ok" id="s-done">0 / 0</div></div>
+  </div>
+
+  <h2>任务明细</h2>
+  <div id="cards" class="cards">
+    <div class="empty" id="empty">设置参数后点「开始压测」。<br>
+      数数模式每路打满 max_tokens；小游戏模式每路不同主题，完成后直接在卡片里渲染。</div>
+  </div>
+
+  <div class="note">
+    · 并发从服务端发起（后端线程池），不受浏览器同源 6 连接限制。<br>
+    · <b>引擎 <code>--max-concurrency</code> = <span id="cap">4</span> 路</b>：设置超过这个数时，多出的只会排队。
+      <span id="capwarn" style="display:none"></span><br>
+    · <b>两个吞吐必须分开看</b>：<b>含等待吞吐</b> = 总 token ÷ 总墙钟（你实际等的时间），
+      <b>纯解码吞吐</b> = 总 token ÷ 剔除等首 token 后的时间（引擎吐字能力）。<br>
+    · 压测页 0.5 秒刷新一次「含等待」，跑完才给「纯解码」和 TTFT 分布。<br>
+    · <b>TTFT 才是长 prompt 的杀手</b>：V100 双卡 prefill 约 1950 tok/s，28K prompt 光预填充就要 14 秒；
+      命中前缀缓存时只补增量，TTFT 可降到 1–4 秒。decode 约 130 tok/s 已贴死显存带宽上限。<br>
+    · 小游戏模式 8 路 × 4096 输出约需 100–150 秒；2048 会被截断在 CSS 里（实测），所以切到小游戏模式会自动把上限设为 4096。<br>
+    · 压测会吃满两张卡的算力，期间你自己的 Agent 会话会变慢 —— 别同时用。
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const cardsEl = $('cards'), emptyEl = $('empty');
+  let es = null, cards = [], cfg = null, t0 = 0, doneCount = 0;
+  let liveTok = [], gotSummary = false;
+
+  document.querySelectorAll('.chip[data-n]').forEach(b => b.onclick = () => {
+    $('n').value = b.dataset.n;
+    document.querySelectorAll('.chip[data-n]').forEach(x => x.classList.toggle('on', x === b));
+  });
+  document.querySelectorAll('.chip[data-out]').forEach(b => b.onclick = () => {
+    $('out').value = b.dataset.out;
+  });
+  $('ctx').onchange = () => {
+    $('ctxCustom').style.display = $('ctx').value === 'custom' ? '' : 'none';
+  };
+  // 切到小游戏模式时自动把输出上限提到 4096（实测 2048 会被截断在 CSS 里）
+  $('mode').onchange = () => {
+    $('out').value = $('mode').value === 'game' ? 4096 : 512;
+  };
+
+  function fmt(v, unit){
+    if (v === null || v === undefined || isNaN(v)) return '—';
+    return (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + (unit ? '<small>' + unit + '</small>' : '');
+  }
+
+  function makeCard(i){
+    const theme = (cfg.themes && cfg.themes[i]) || '';
+    const d = document.createElement('div');
+    d.className = 'card run';
+    d.innerHTML = `
+      <div class="hd">
+        <span class="idx">#${i+1}</span>
+        ${theme ? `<span class="theme">${theme}</span>` : ''}
+        <span class="st run">排队</span>
+      </div>
+      <div class="bar"><i></i></div>
+      <div class="metrics">
+        <span>已收 <b class="m-tok">0</b> tok</span>
+        <span>耗时 <b class="m-el">0.0</b>s</span>
+        <span>速度 <b class="m-ts">—</b></span>
+      </div>
+      <div class="body"></div>`;
+    cardsEl.appendChild(d);
+    return d;
+  }
+
+  function extractHtml(s){
+    if (!s) return '';
+    const m = s.match(/```(?:html)?\s*([\s\S]*?)```/i);
+    if (m) return m[1];
+    const k = s.search(/<!DOCTYPE|<html/i);
+    return k >= 0 ? s.slice(k) : s;
+  }
+
+  function reset(){
+    cardsEl.querySelectorAll('.card').forEach(e => e.remove());
+    cards = []; liveTok = []; gotSummary = false; doneCount = 0;
+    ['s-agg','s-dec','s-ttft','s-tok','s-wall'].forEach(id => $(id).textContent = '—');
+    $('s-done').textContent = '0 / 0';
+    emptyEl.style.display = 'none';
+    $('pulse').style.display = '';
+  }
+
+  // 实时聚合：每次 progress / done 都按"总已产出 ÷ 已用时"重算
+  function refreshLive(){
+    if (!cfg) return;
+    const now = (performance.now() - t0) / 1000;
+    let total = 0, active = 0;
+    for (let i = 0; i < cfg.n; i++){
+      total += liveTok[i] || 0;
+      if ((liveTok[i] || 0) >= 0 && !cfg._done) {}
+    }
+    $('s-agg').innerHTML = fmt(total / Math.max(0.05, now), 'tok/s');
+    $('s-tok').textContent = total;
+    $('s-wall').innerHTML = fmt(now, 's');
+  }
+
+  $('go').onclick = () => {
+    if (es) return;
+    const n = Math.max(1, Math.min(32, parseInt($('n').value) || 4));
+    let ctx = $('ctx').value;
+    if (ctx === 'custom') ctx = String(Math.max(100, parseInt($('ctxCustom').value) || 8000));
+    const out = Math.max(16, parseInt($('out').value) || 512);
+    const mode = $('mode').value;
+
+    cfg = {n, ctx, out, mode, themes: []};
+    for (let i = 0; i < n; i++) liveTok[i] = 0;
+    reset();
+    for (let i = 0; i < n; i++) cards.push(makeCard(i));
+    $('s-done').textContent = '0 / ' + n;
+    $('go').disabled = true;
+    $('stop').disabled = false;
+
+    const qs = new URLSearchParams({n, ctx, out, mode});
+    es = new EventSource('/api/bench/stream?' + qs.toString());
+    t0 = performance.now();
+
+    es.onmessage = ev => {
+      let m;
+      try { m = JSON.parse(ev.data); } catch (e) { return; }
+
+      if (m.kind === 'start') {
+        cfg.themes = m.themes || [];
+        if (m.engine_max) {
+          cfg.engine_max = m.engine_max;
+          const cap = document.getElementById('cap');
+          if (cap) cap.textContent = m.engine_max;
+          if (cfg.n > m.engine_max) {
+            const w = document.getElementById('capwarn');
+            if (w) { w.style.display = ''; w.textContent =
+              '⚠ 设置了 ' + cfg.n + ' 路，但引擎 max-concurrency=' + m.engine_max +
+              '，超出的 ' + (cfg.n - m.engine_max) + ' 路会排队（不是真并行）'; }
+          }
+        }
+        // 主题到了，回填到卡片标题
+        cards.forEach((c, i) => {
+          const th = cfg.themes[i];
+          if (th) {
+            const hd = c.querySelector('.hd');
+            const idx = hd.querySelector('.idx');
+            const sp = document.createElement('span');
+            sp.className = 'theme'; sp.textContent = th;
+            idx.insertAdjacentElement('afterend', sp);
+          }
+        });
+
+      } else if (m.kind === 'progress') {
+        // 流式里 delta 数 ≠ token 数（spec decoding 一个 delta 含多 token），
+        // 所以用服务端给的 est_tokens（按字符估算），done 时再用真实值校正
+        const t = (m.est_tokens !== undefined ? m.est_tokens : m.tokens) || 0;
+        liveTok[m.i] = t;
+        const c = cards[m.i];
+        if (c) {
+          c.querySelector('.m-tok').textContent = t;
+          c.querySelector('.m-el').textContent = m.elapsed.toFixed(1);
+          c.querySelector('.bar > i').style.width =
+            Math.min(99, t / (cfg.out || 512) * 100) + '%';
+        }
+        refreshLive();
+
+      } else if (m.kind === 'done') {
+        liveTok[m.i] = m.tokens;
+        const c = cards[m.i];
+        if (c) {
+          c.classList.remove('run');
+          c.classList.add(m.error ? 'err' : 'ok');
+          const st = c.querySelector('.st');
+          if (m.error) { st.className = 'st err'; st.textContent = '失败'; }
+          else if (m.finish === 'length' && m.mode === 'game') {
+            st.className = 'st trunc'; st.textContent = '截断';
+          } else if (m.finish === 'length') {
+            // 数数模式打满是预期结果，不是截断
+            st.className = 'st ok'; st.textContent = '打满';
+          } else { st.className = 'st ok'; st.textContent = m.finish || 'ok'; }
+          c.querySelector('.m-tok').textContent = m.tokens;
+          c.querySelector('.m-el').textContent = m.wall.toFixed(1);
+          // 卡片上显示纯解码速率：这才是引擎吐字能力。含等待的 tok_s 在 TTFT 里另列。
+          c.querySelector('.m-ts').textContent =
+            (m.decode_s || m.tok_s) ? (m.decode_s || m.tok_s).toFixed(0) + ' tok/s' : '—';
+          c.querySelector('.bar > i').style.width = '100%';
+
+          if (m.error) {
+            const e = document.createElement('div');
+            e.className = 'err-line'; e.textContent = m.error;
+            c.querySelector('.body').appendChild(e);
+          } else if (m.mode === 'game') {
+            if (m.finish === 'length') {
+              const h = document.createElement('div');
+              h.className = 'hint';
+              h.textContent = '⚠ 输出被 max_tokens 截断，游戏可能不完整 —— 把输出上限提到 4096 再跑';
+              c.querySelector('.body').appendChild(h);
+            }
+            const f = document.createElement('iframe');
+            f.setAttribute('sandbox', 'allow-scripts');
+            f.srcdoc = extractHtml(m.text);
+            c.querySelector('.body').appendChild(f);
+            const meta = document.createElement('div');
+            meta.className = 'metrics';
+            meta.style.marginTop = '6px';
+            meta.innerHTML = '<span>TTFT <b>' + (m.ttft ? m.ttft.toFixed(2) : '—') + '</b>s</span>' +
+                             '<span>' + (m.html_bytes || 0) + ' B</span>';
+            c.querySelector('.body').appendChild(meta);
+          } else {
+            const p = document.createElement('div');
+            p.className = 'metrics';
+            p.innerHTML = '<span>TTFT <b>' + (m.ttft ? m.ttft.toFixed(2) : '—') + '</b>s</span>';
+            c.querySelector('.body').appendChild(p);
+          }
+        }
+        doneCount++;
+        $('s-done').textContent = doneCount + ' / ' + cfg.n;
+        refreshLive();
+        // 兜底：全部完成但 summary 没到，本地结算
+        if (doneCount === cfg.n && !gotSummary) setTimeout(() => { if (!gotSummary) localSummary(); }, 3000);
+
+      } else if (m.kind === 'summary') {
+        gotSummary = true;
+        const wall = m.wall || (performance.now() - t0) / 1000;
+        $('s-agg').innerHTML = fmt(m.agg_tok_s, 'tok/s');
+        $('s-dec').innerHTML = fmt(m.agg_decode, 'tok/s');
+        $('s-ttft').innerHTML = (m.ttft_p50 === null || m.ttft_p50 === undefined) ? '—'
+          : m.ttft_p50.toFixed(1) + '<small> / ' + (m.ttft_max || 0).toFixed(1) + 's</small>';
+        $('s-tok').textContent = m.total_tokens;
+        $('s-wall').innerHTML = fmt(wall, 's');
+        showQueueNote(m);
+        $('pulse').style.display = 'none';
+        close();
+
+      } else if (m.kind === 'error') {
+        alert('压测失败：' + m.msg);
+        close();
+      }
+    };
+
+    es.onerror = () => { if (es && es.readyState === EventSource.CLOSED) close(); };
+  };
+
+  // 排队判定：TTFT 明显分成两拨，说明超出的路数没拿到并发槽，在等前面的跑完。
+  // 这时"含等待吞吐"会被拉低，但引擎并没有变慢 —— 必须把这件事说清楚，否则会误判引擎性能。
+  function showQueueNote(m){
+    const old = document.getElementById('qnote');
+    if (old) old.remove();
+    if (!m || !m.queued) return;
+    const d = document.createElement('div');
+    d.id = 'qnote';
+    d.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:8px;' +
+      'background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.35);' +
+      'font-size:13px;line-height:1.6';
+    d.innerHTML = '⚠ <b>' + m.queued + ' / ' + m.n + ' 路在排队</b>：TTFT 中位 ' +
+      (m.ttft_p50 != null ? m.ttft_p50.toFixed(1) : '—') + 's，说明这些请求没拿到并发槽。' +
+      '<br>引擎真正吐字能力 = <b>' + (m.agg_decode != null ? m.agg_decode.toFixed(0) : '—') +
+      ' tok/s</b>；' + (m.agg_tok_s != null ? m.agg_tok_s.toFixed(0) : '—') +
+      ' tok/s 是被排队时间拉低后的数字。<br>要真并行到 ' + m.n + ' 路，需要把引擎 ' +
+      '<code>--max-concurrency</code> 提到 ' + m.n + '（同时按比例下调 --max-context 以保持 KV 池不变）。';
+    const anchor = document.querySelector('.stats');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(d, anchor.nextSibling);
+  }
+
+  function localSummary(){
+    const wall = (performance.now() - t0) / 1000;
+    const total = liveTok.reduce((a, b) => a + (b || 0), 0);
+    $('s-agg').innerHTML = fmt(total / Math.max(0.05, wall), 'tok/s');
+    $('s-tok').textContent = total;
+    $('s-wall').innerHTML = fmt(wall, 's');
+    $('pulse').style.display = 'none';
+    gotSummary = true;
+    close();
+  }
+
+  function close(){
+    if (es) { try { es.close(); } catch(e){} es = null; }
+    $('go').disabled = false;
+    $('stop').disabled = true;
+    $('pulse').style.display = 'none';
+  }
+  $('stop').onclick = () => {
+    // 必须通知服务端：否则后端线程会把 max_tokens 全跑完，白烧算力
+    try { fetch('/api/bench/stop', {cache:'no-store'}).catch(()=>{}); } catch(e){}
+    localSummary();
+  };
+})();
+</script>
+</body>
+</html>

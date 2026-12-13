@@ -1,0 +1,16 @@
+{
+  "mro": [
+    "ModelOptNvFp4SM70MoEMethod",
+    "ModelOptNvFp4FusedMoE",
+    "FusedMoEMethodBase",
+    "QuantizeMethodBase",
+    "ABC",
+    "object"
+  ],
+  "select_gemm_impl_owner": "FusedMoEMethodBase",
+  "select_gemm_impl_source": "    def select_gemm_impl(\n        self,\n        prepare_finalize: FusedMoEPrepareAndFinalizeModular,\n        layer: torch.nn.Module,\n    ) -> FusedMoEExpertsModular:\n        # based on the all2all implementation, select the appropriate\n        # gemm implementation\n        raise ValueError(\n            f\"{self.__class__.__name__} uses the new modular kernel initialization \"\n            \"logic. This function should not be called.\"\n        )\n",
+  "supports_internal_mk_owner": "FusedMoEMethodBase",
+  "supports_internal_mk_value": "<property object at 0x79da81dae3e0>",
+  "supports_internal_mk": false,
+  "select_error": "ValueError: ModelOptNvFp4SM70MoEMethod uses the new modular kernel initialization logic. This function should not be called."
+}

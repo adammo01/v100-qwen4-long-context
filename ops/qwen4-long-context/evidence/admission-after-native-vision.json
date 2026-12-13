@@ -1,0 +1,91 @@
+{
+  "context": [
+    400,
+    {
+      "error": {
+        "message": "Input 35 + output 524287 exceeds 524288 tokens.",
+        "type": "admission_error",
+        "code": "context_length_exceeded",
+        "param": null
+      }
+    }
+  ],
+  "token_budget": [
+    429,
+    {
+      "error": {
+        "message": "Busy: reserved 408576, request needs 309248, admission budget 589824. Retry after another request finishes.",
+        "type": "admission_error",
+        "code": "token_capacity_exceeded",
+        "param": null
+      }
+    }
+  ],
+  "fifth_request": [
+    429,
+    {
+      "error": {
+        "message": "Four requests are already admitted; retry later.",
+        "type": "admission_error",
+        "code": "concurrency_limit",
+        "param": null
+      }
+    }
+  ],
+  "after_disconnect": [
+    200,
+    {
+      "id": "chatcmpl-84e6d484acfd9955",
+      "object": "chat.completion",
+      "created": 1796523411,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "1. **Polar bear** — Arctic sea ice, coastal regions, and surrounding tundra where they hunt seals across frozen expanses.\n\n2. **",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "length",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 35,
+        "total_tokens": 67,
+        "completion_tokens": 32,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 35,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 7.376699068117887e-05,
+          "prefill_s": 0.2905354700051248,
+          "decode_s": 0.1724888290045783,
+          "inference_s": 0.4630242990097031,
+          "ttft_s": 0.29662299156188965
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  ],
+  "health": 200
+}

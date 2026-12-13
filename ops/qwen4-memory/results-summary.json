@@ -1,0 +1,463 @@
+{
+  "limitations": [
+    "The 256K requests were deliberately cancelled; neither completed successfully in these trials.",
+    "No full 1M request or 768K-plus-image request was submitted after the safety gate stopped the trial.",
+    "GPU memory.used includes allocator caches; the stop condition is conservative and is not evidence of actual OOM.",
+    "Pool capacity reported by startup profiling is not an end-to-end context stability result.",
+    "The large-hot-cache trial also reduced prefill batch from 4096 to 2048; timing cannot isolate the hot-cache effect."
+  ],
+  "trials": [
+    {
+      "name": "qwen4-memory-experiment-20261206",
+      "retrieval": [
+        {
+          "name": "baseline-16k",
+          "label": "cold-16000-c1-0",
+          "prompt_sha256": "2eb973665c5d2a92309e210a96487333969ce831e72ff05c9dd4590c4bcb37dd",
+          "first_token_s": 1.9829095939930994,
+          "elapsed_s": 2.34415815200191,
+          "passed": true,
+          "usage": {
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "prompt_tokens": 15840,
+            "total_tokens": 15908,
+            "completion_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 15840,
+            "prefix_cache_hit_rate": 0.0,
+            "timings": {
+              "queue_s": 7.399999594781548e-05,
+              "prefill_s": 1.941062451005564,
+              "decode_s": 0.35810411200509407,
+              "inference_s": 2.299166563010658,
+              "ttft_s": 1.9650659561157227
+            }
+          }
+        },
+        {
+          "name": "baseline-64k",
+          "label": "cold-64000-c1-0",
+          "prompt_sha256": "31c1c3c89b093943e07adda53ba932c41958cc8baacf968dee741294485b4c88",
+          "first_token_s": 7.2542280000052415,
+          "elapsed_s": 7.576616976002697,
+          "passed": true,
+          "usage": {
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "prompt_tokens": 63549,
+            "total_tokens": 63603,
+            "completion_tokens": 54,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 63549,
+            "prefix_cache_hit_rate": 0.0,
+            "timings": {
+              "queue_s": 6.684100662823766e-05,
+              "prefill_s": 7.098833726995508,
+              "decode_s": 0.31050868600141257,
+              "inference_s": 7.409342412996921,
+              "ttft_s": 7.213854551315308
+            }
+          }
+        },
+        {
+          "name": "host-16k",
+          "label": "cold-16000-c1-0",
+          "prompt_sha256": "2eb973665c5d2a92309e210a96487333969ce831e72ff05c9dd4590c4bcb37dd",
+          "first_token_s": 5.840920003000065,
+          "elapsed_s": 6.188632774996222,
+          "passed": true,
+          "usage": {
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "prompt_tokens": 15840,
+            "total_tokens": 15908,
+            "completion_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 15840,
+            "prefix_cache_hit_rate": 0.0,
+            "timings": {
+              "queue_s": 0.00046497100265696645,
+              "prefill_s": 5.736497207006323,
+              "decode_s": 0.3450042879994726,
+              "inference_s": 6.081501495005796,
+              "ttft_s": 5.820882797241211
+            }
+          }
+        },
+        {
+          "name": "host-64k",
+          "label": "cold-64000-c1-0",
+          "prompt_sha256": "31c1c3c89b093943e07adda53ba932c41958cc8baacf968dee741294485b4c88",
+          "first_token_s": 49.607286922997446,
+          "elapsed_s": 50.04741964000277,
+          "passed": true,
+          "usage": {
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "prompt_tokens": 63549,
+            "total_tokens": 63617,
+            "completion_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 63549,
+            "prefix_cache_hit_rate": 0.0,
+            "timings": {
+              "queue_s": 5.376200715545565e-05,
+              "prefill_s": 49.45263489699573,
+              "decode_s": 0.4285631789971376,
+              "inference_s": 49.88119807599287,
+              "ttft_s": 49.56214714050293
+            }
+          }
+        }
+      ],
+      "vision": [
+        {
+          "name": "baseline-vision",
+          "status": 200,
+          "seconds": 2.266757684003096,
+          "passed": true
+        },
+        {
+          "name": "host-vision",
+          "status": 200,
+          "seconds": 4.487656708995928,
+          "passed": true
+        }
+      ],
+      "decode": [
+        {
+          "name": "baseline-decode",
+          "concurrency": 1,
+          "wall_s": 0.9465567650040612,
+          "request_aggregate_tps": 135.2269665511828,
+          "health": 200,
+          "requests": [
+            {
+              "ttft_s": 0.2623528760013869,
+              "elapsed_s": 0.9440188910084544,
+              "decode_tps": 186.3082465665877,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "name": "baseline-decode",
+          "concurrency": 2,
+          "wall_s": 1.380582346013398,
+          "request_aggregate_tps": 185.4289972193485,
+          "health": 200,
+          "requests": [
+            {
+              "ttft_s": 0.5274278849974507,
+              "elapsed_s": 1.2454711540049175,
+              "decode_tps": 176.8695641079526,
+              "passed": true
+            },
+            {
+              "ttft_s": 0.2725328890082892,
+              "elapsed_s": 1.3792600970045896,
+              "decode_tps": 114.75275847779152,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "name": "host-decode",
+          "concurrency": 1,
+          "wall_s": 3.1106569560070056,
+          "request_aggregate_tps": 41.148863989267134,
+          "health": 200,
+          "requests": [
+            {
+              "ttft_s": 2.4335896910051815,
+              "elapsed_s": 3.1080808300030185,
+              "decode_tps": 188.2900940532701,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "name": "host-decode",
+          "concurrency": 2,
+          "wall_s": 1.5759488080075243,
+          "request_aggregate_tps": 162.44182469585505,
+          "health": 200,
+          "requests": [
+            {
+              "ttft_s": 0.2990262259991141,
+              "elapsed_s": 1.5743149540066952,
+              "decode_tps": 99.58529171540285,
+              "passed": true
+            },
+            {
+              "ttft_s": 0.5921090580086457,
+              "elapsed_s": 1.3545169429999078,
+              "decode_tps": 166.57750070548593,
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "state_changes": [
+        {
+          "event": "candidate_start",
+          "time": 1796566577.996297,
+          "name": "host-512k",
+          "context": 524288,
+          "kernel": {
+            "qsa_host_kv": true,
+            "qsa_host_kv_dtype": "int8_per_token_head",
+            "qsa_host_kv_hot_tokens": 16384,
+            "qsa_host_kv_prefill_stage_tokens": 1048576,
+            "qsa_host_kv_prefill_stage_slots": 1,
+            "qsa_host_kv_state_blocks": 64,
+            "qsa_host_kv_history_blocks": 1024
+          },
+          "admission_budget": 589824
+        },
+        {
+          "event": "experiment_failed",
+          "time": 1796567224.1616967
+        },
+        {
+          "event": "RESTORE_FAILED",
+          "time": 1796567244.0886815
+        },
+        {
+          "event": "restore_start",
+          "time": 1796567274.552253
+        },
+        {
+          "event": "restored",
+          "time": 1796567475.6277075,
+          "health": 200
+        }
+      ],
+      "whole_run_peak_gpu_used_mib": [
+        32480,
+        32434
+      ],
+      "intentional_stop_reason": "TP2 has 8 query heads; current staged-host prefill requires a multiple of 6 and is bypassed. Stop the slow 256K run and evaluate a larger device hot cache before trying 1M.",
+      "startup_profiles": [
+        {
+          "name": "host-512k",
+          "reported_kv_tokens": [
+            2072860
+          ],
+          "host_pool_bytes_per_worker": [
+            13690208256
+          ],
+          "oom_marker_present": false
+        }
+      ]
+    },
+    {
+      "name": "hot-cache-trial",
+      "retrieval": [
+        {
+          "name": "hot-16k",
+          "label": "cold-16000-c1-0",
+          "prompt_sha256": "2eb973665c5d2a92309e210a96487333969ce831e72ff05c9dd4590c4bcb37dd",
+          "first_token_s": 6.071397177001927,
+          "elapsed_s": 6.449329633003799,
+          "passed": true,
+          "usage": {
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "prompt_tokens": 15840,
+            "total_tokens": 15908,
+            "completion_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 15840,
+            "prefix_cache_hit_rate": 0.0,
+            "timings": {
+              "queue_s": 0.0005657120054820552,
+              "prefill_s": 5.964915855991421,
+              "decode_s": 0.37541604301077314,
+              "inference_s": 6.340331899002194,
+              "ttft_s": 6.050908088684082
+            }
+          }
+        },
+        {
+          "name": "hot-64k",
+          "label": "cold-64000-c1-0",
+          "prompt_sha256": "31c1c3c89b093943e07adda53ba932c41958cc8baacf968dee741294485b4c88",
+          "first_token_s": 22.724838217996876,
+          "elapsed_s": 23.141422263986897,
+          "passed": true,
+          "usage": {
+            "completion_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "prompt_tokens": 63549,
+            "total_tokens": 63617,
+            "completion_tokens": 68,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 63549,
+            "prefix_cache_hit_rate": 0.0,
+            "timings": {
+              "queue_s": 7.044400263112038e-05,
+              "prefill_s": 22.57173459099431,
+              "decode_s": 0.40510276300483383,
+              "inference_s": 22.976837353999144,
+              "ttft_s": 22.679537296295166
+            }
+          }
+        }
+      ],
+      "vision": [
+        {
+          "name": "hot-vision",
+          "status": 200,
+          "seconds": 4.530051440000534,
+          "passed": true
+        }
+      ],
+      "decode": [
+        {
+          "name": "hot-decode",
+          "concurrency": 1,
+          "wall_s": 3.366712873990764,
+          "request_aggregate_tps": 38.01928016756416,
+          "health": 200,
+          "requests": [
+            {
+              "ttft_s": 2.517219132001628,
+              "elapsed_s": 3.3641928090073634,
+              "decode_tps": 149.94562812031765,
+              "passed": true
+            }
+          ]
+        },
+        {
+          "name": "hot-decode",
+          "concurrency": 2,
+          "wall_s": 1.4450101510010427,
+          "request_aggregate_tps": 177.16138521425188,
+          "health": 200,
+          "requests": [
+            {
+              "ttft_s": 0.5968378219986334,
+              "elapsed_s": 1.397736831990187,
+              "decode_tps": 158.5718029559549,
+              "passed": true
+            },
+            {
+              "ttft_s": 0.3030938709998736,
+              "elapsed_s": 1.4437928419938544,
+              "decode_tps": 111.33524551997702,
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "state_changes": [
+        {
+          "event": "candidate_start",
+          "time": 1796567520.5094435,
+          "name": "host-1m-hot",
+          "context": 1048576,
+          "kernel": {
+            "qsa_host_kv": true,
+            "qsa_host_kv_dtype": "int8_per_token_head",
+            "qsa_host_kv_hot_tokens": 1048576,
+            "qsa_host_kv_prefill_stage_tokens": 2097152,
+            "qsa_host_kv_prefill_stage_slots": 1,
+            "qsa_host_kv_state_blocks": 64,
+            "qsa_host_kv_history_blocks": 1024
+          },
+          "admission_budget": 1310720
+        },
+        {
+          "event": "hot_experiment_failed",
+          "time": 1796568139.6732073
+        },
+        {
+          "event": "restore_start",
+          "time": 1796568156.224169
+        },
+        {
+          "event": "restored",
+          "time": 1796568357.3017268,
+          "health": 200
+        }
+      ],
+      "whole_run_peak_gpu_used_mib": [
+        32456,
+        32458
+      ],
+      "safety_stop": {
+        "gpu_rows": [
+          [
+            32456,
+            0
+          ],
+          [
+            32458,
+            0
+          ]
+        ],
+        "benchmark_pids": [
+          929688
+        ],
+        "reason": "GPU used memory reached 31500 MiB or ECC changed; stop isolated test and retain headroom."
+      },
+      "startup_profiles": [
+        {
+          "name": "host-1m-hot",
+          "reported_kv_tokens": [
+            2084935
+          ],
+          "host_pool_bytes_per_worker": [
+            13690208256
+          ],
+          "oom_marker_present": false
+        }
+      ]
+    }
+  ],
+  "restored_verification": {
+    "health": 200,
+    "short_passed": true,
+    "short_ttft_s": 0.4147129990014946,
+    "native_2k_passed": true,
+    "native_2k_seconds": 2.829133920997265,
+    "original_launcher_sha256": "e4cb6e979f7167032ed85168ccb9de97c3b9ed1c4d2d9b4fe2a79abd1400cc15",
+    "original_guard_sha256": "598db64d3901663ed8df7d6e1a51136ea846033bd84d5ed17c750457e26fd41d",
+    "original_files_unchanged": true,
+    "profile": {
+      "--max-model-len": "524288",
+      "--max-num-seqs": "4",
+      "--gpu-memory-utilization": "0.78",
+      "--max-num-batched-tokens": "4096",
+      "--speculative-config": "{\"method\":\"mtp\",\"num_speculative_tokens\":4}"
+    },
+    "test_kernel_config_absent": true,
+    "gpu": "0, 26558 MiB, 220.00 W, 1053 MHz, 0\n1, 26558 MiB, 220.00 W, 1053 MHz, 0\n"
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "native_2k_ocr": {
+    "status": 200,
+    "seconds": 3.4425868899998022,
+    "body": {
+      "id": "chatcmpl-96aa21dfc9a6d5f5",
+      "object": "chat.completion",
+      "created": 1796523363,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "```json\n{\n  \"ALPHA\": \"AERO-7391\",\n  \"BETA\": \"NOVA-4826\",\n  \"GAMMA\": \"LUMA-1658\"\n}\n```",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 3644,
+        "total_tokens": 3699,
+        "completion_tokens": 55,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 3644,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 0.0005424569972092286,
+          "prefill_s": 2.2223682740004733,
+          "decode_s": 0.2607219960045768,
+          "inference_s": 2.48309027000505,
+          "ttft_s": 2.6078457832336426
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "eight_native_2k": {
+    "status": 200,
+    "seconds": 18.164801689999877,
+    "body": {
+      "id": "chatcmpl-988f7a50ebc2e78e",
+      "object": "chat.completion",
+      "created": 1796523372,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "To solve this, we need to extract two specific codes from the provided screenshots:\n\n1.  **ALPHA from the first screenshot:**\n    -   The first screenshot is labeled \"Operations dashboard / document 0\".\n    -   On this page, the text \"ALPHA: AERO-7391\" is visible in the upper-left section.\n    -   Therefore, the ALPHA code from the first screenshot is **AERO-7391**.\n\n2.  **GAMMA from the eighth screenshot:**\n    -   The eighth screenshot is labeled \"Operations dashboard / document 7\".\n    -   On this page, the text \"GAMMA: LUMA-1665\" is visible in the bottom-right section.\n    -   Therefore, the GAMMA code from the eighth screenshot is **LUMA-1665**.\n\n---\n\nThe exact codes are:\n-   ALPHA: **AERO-7391**\n-   GAMMA: **LUMA-1665**",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 28887,
+        "total_tokens": 29108,
+        "completion_tokens": 221,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 26839,
+        "prefix_cache_hit_rate": 0.0709,
+        "timings": {
+          "queue_s": 7.659698894713074e-05,
+          "prefill_s": 11.278495101010776,
+          "decode_s": 1.0598945649981033,
+          "inference_s": 12.33838966600888,
+          "ttft_s": 13.609036922454834
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "33_images": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Received 33 images including history; maximum 32. Start a new conversation or remove old images.",
+        "type": "admission_error",
+        "code": "invalid_guarded_request",
+        "param": null
+      }
+    }
+  },
+  "oversize": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Unable to read image: Image 3000x1600 exceeds 4194304 pixels per image. Crop the relevant region; the server will not shrink it.",
+        "type": "admission_error",
+        "code": "invalid_guarded_request",
+        "param": null
+      }
+    }
+  },
+  "pixel_sum": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Unable to read image: Images including history require 36864000 padded pixels; budget is 33554432. Remove old images or start a new conversation; no images were downsampled.",
+        "type": "admission_error",
+        "code": "invalid_guarded_request",
+        "param": null
+      }
+    }
+  },
+  "third_vision": {
+    "status": 429,
+    "body": {
+      "error": {
+        "message": "Two image requests are already admitted; retry later.",
+        "type": "admission_error",
+        "code": "vision_busy",
+        "param": null
+      }
+    }
+  },
+  "text_during_two_vision": {
+    "status": 200,
+    "seconds": 0.34366977198806126,
+    "body": {
+      "id": "chatcmpl-9acce10b9d11e133",
+      "object": "chat.completion",
+      "created": 1796523388,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "391",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 38,
+        "total_tokens": 42,
+        "completion_tokens": 4,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 38,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 4.049700510222465e-05,
+          "prefill_s": 0.2854844240064267,
+          "decode_s": 0.0383127809909638,
+          "inference_s": 0.3237972049973905,
+          "ttft_s": 0.29590892791748047
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "after_cancel": {
+    "status": 200,
+    "seconds": 0.9115546679968247,
+    "body": {
+      "id": "chatcmpl-b709aa9ca68b5991",
+      "object": "chat.completion",
+      "created": 1796523391,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "AERO-7391",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 3630,
+        "total_tokens": 3638,
+        "completion_tokens": 8,
+        "prompt_tokens_details": {
+          "cached_tokens": 2048
+        },
+        "prompt_cache_hit_tokens": 2048,
+        "prompt_cache_miss_tokens": 1582,
+        "prefix_cache_hit_rate": 0.5642,
+        "timings": {
+          "queue_s": 4.7825000365264714e-05,
+          "prefill_s": 0.45880808199581224,
+          "decode_s": 0.06010227899241727,
+          "inference_s": 0.5189103609882295,
+          "ttft_s": 0.5588302612304688
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "health": 200
+}

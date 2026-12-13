@@ -1,0 +1,6 @@
+before/
+candidate/
+__pycache__/
+*.log
+*.json
+switch.lock

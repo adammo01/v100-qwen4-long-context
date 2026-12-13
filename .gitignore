@@ -1,0 +1,24 @@
+# 运行时数据：SQLite 账本与采集游标（每台机器自己的，不入库）
+monitor/usage.db
+monitor/usage.db-shm
+monitor/usage.db-wal
+monitor/usage_state.json
+*.pyc
+__pycache__/
+
+# 本机临时产物与模型/权重，绝不入库
+.tmp/
+.tmp_inspect/
+*.mp4
+*.safetensors
+*.gguf
+*.whl
+*.tar.gz
+
+# 工作记忆（含内网细节与机器信息）
+.workbuddy/
+
+# 本地缓存与日志
+.ruff_cache/
+.pytest_cache/
+*.log

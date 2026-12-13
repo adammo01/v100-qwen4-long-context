@@ -1,0 +1,23 @@
+Publish dual V100 Qwen4 serving stack and 2026-12-13 tuning results
+
+Source: local repository D:/28_DeepSeek_Harness, HEAD 391a739, snapshot 2026-12-13 13:40 (UTC+8).
+The workspace repository is shared by multiple projects, so this tree is a
+filtered snapshot rather than a filtered history. Full commit history stays local.
+
+Deployed on 2026-12-13:
+- ops/qwen4-fastpath-20261213: history-prepare optimization, 10.02x at 314k tokens
+- ops/qwen4-token-fast-20261213: tokenizer fast path, hot history first chunk 358.74 -> 325.30 ms
+- ops/monitor-kv-20261213: KV capacity corrected from 406,528 to engine-reported 768,052
+
+Evaluated and not deployed:
+- ops/qwen4-verifier-lab-20261213: rejected by the 20% elapsed-time gate
+- ops/qwen4-segment-lab-20261213: offline only
+- ops/v100-inference-lab-20261213: offline driver build, never loaded
+- ops/qwen4-oom-20261213: in progress at snapshot time
+
+Also includes deploy/, tools/, monitor/, research/, prompts/, exp/ and the
+dated reports at the repository root.
+
+Excluded from this snapshot: .workbuddy (work memory), .tmp and .tmp_inspect
+(model files and archives), *.mp4, *.log and runtime databases.
+All text files are stored with LF endings.

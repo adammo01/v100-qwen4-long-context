@@ -1,0 +1,18 @@
+[Unit]
+Description=Enable Wake-on-LAN on enp5s0 (r8169)
+Documentation=https://www.kernel.org/doc/Documentation/networking/device_drivers/ethernet/realtek/r8169.rst
+# 网卡设备出现后再跑：否则 ethtool 拿不到接口，开机竞态会静默失败。
+After=sys-subsystem-net-devices-enp5s0.device
+Wants=sys-subsystem-net-devices-enp5s0.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# r8169 每次驱动加载后 Wake-on 复位成 d（开机实测），所以必须每次开机重新置位。
+# 这次改动只解决"每次开机后要人工补一条 ethtool"；
+# S5 待机供电是否还在（BIOS ErP/EuP）不在本 unit 能力范围内。
+ExecStart=/usr/sbin/ethtool -s enp5s0 wol g
+ExecStartPost=/bin/sh -c '/usr/sbin/ethtool enp5s0 | grep -i "Wake-on:"'
+
+[Install]
+WantedBy=multi-user.target

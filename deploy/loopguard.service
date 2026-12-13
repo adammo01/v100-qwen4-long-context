@@ -1,0 +1,16 @@
+[Unit]
+Description=loopguard - repeated tool_call detection proxy for ninfer
+After=network.target ninfer-serve.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/bin/loopguard.py --port 8080 --upstream http://127.0.0.1:8082 --limit 3 --family-limit 6 --gate-url http://127.0.0.1:8766 --gate-mode gray --gate-timeout 5 --think-level auto --override-client on
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/home/ubuntu/logs/loopguard-systemd.log
+StandardError=append:/home/ubuntu/logs/loopguard-systemd.log
+
+[Install]
+WantedBy=multi-user.target

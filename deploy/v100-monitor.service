@@ -1,0 +1,17 @@
+[Unit]
+Description=V100-S23 Realtime Monitor (web + collector)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ubuntu/v100-monitor
+ExecStart=/usr/bin/python3 /home/ubuntu/v100-monitor/web.py
+Restart=always
+RestartSec=5
+Environment=MON_HOST=0.0.0.0
+Environment=MON_PORT=8770
+StandardOutput=append:/home/ubuntu/v100-monitor/monitor.log
+StandardError=append:/home/ubuntu/v100-monitor/monitor.log
+
+[Install]
+WantedBy=default.target

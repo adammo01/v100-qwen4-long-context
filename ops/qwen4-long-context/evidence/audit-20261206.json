@@ -1,0 +1,32 @@
+{
+  "time": 1796488177.4681315,
+  "checks": {
+    "live_model_512k_and_health": true,
+    "arg_--max-model-len": true,
+    "arg_--tensor-parallel-size": true,
+    "arg_--max-num-seqs": true,
+    "arg_--max-num-batched-tokens": true,
+    "arg_--gpu-memory-utilization": true,
+    "arg_--long-prefill-token-threshold": true,
+    "mtp4": true,
+    "deployed_launcher_matches": true,
+    "patch_hashes_match": true,
+    "qsa_kernel_source_unchanged": true,
+    "two_independent_256k_correct": true,
+    "cold_512k_and_idle_tail_correct": true,
+    "four_shared_512k_correct_and_isolated": true,
+    "exact_failed_input_fixed": true,
+    "post_pressure_mixed_correct": true,
+    "decode-short-min512.jsonl": true,
+    "decode-shared512-min512.jsonl": true,
+    "idle_no_preemption": true,
+    "ecc_zero": true,
+    "backup_archive_hash": true,
+    "backup_original_worker_hash": true,
+    "offline_restore_hash": true,
+    "uncensored_metadata_reviewed_only": true
+  },
+  "passed": true,
+  "snapshot_time": 1796487984.2007482,
+  "scope": "final deployed profile; synthetic retrieval and fixed-length text generation; not 24h soak"
+}

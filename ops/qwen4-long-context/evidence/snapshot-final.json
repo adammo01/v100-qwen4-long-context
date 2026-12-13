@@ -1,0 +1,112 @@
+{
+  "time": 1796487984.2007482,
+  "base": "http://127.0.0.1:8084",
+  "packages": {
+    "1cat-vllm": "1.6.0+cu128"
+  },
+  "gpu": {
+    "code": 0,
+    "stdout": "index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.current.sm [MHz], clocks.current.memory [MHz], power.limit [W], ecc.errors.uncorrected.volatile.total, ecc.errors.corrected.volatile.total\n0, Tesla V100-SXM2-32GB, 580.178.04, 32768 MiB, 32492 MiB, 0 %, 135 MHz, 1053 MHz, 185.00 W, 0, 0\n1, Tesla V100-SXM2-32GB, 580.178.04, 32768 MiB, 32492 MiB, 0 %, 135 MHz, 1053 MHz, 185.00 W, 0, 0\n",
+    "stderr": ""
+  },
+  "disk": {
+    "code": 0,
+    "stdout": "Filesystem                         Size  Used Avail Use% Mounted on\n/dev/mapper/ubuntu--vg-ubuntu--lv  232G  198G   32G  87% /\n",
+    "stderr": ""
+  },
+  "modules": {
+    "code": 0,
+    "stdout": "nvidia_drm            139264  0\nnvidia_uvm           2093056  18\nnvidia_modeset       1642496  1 nvidia_drm\nnvidia              104222720  251 nvidia_uvm,nvidia_modeset",
+    "stderr": ""
+  },
+  "processes": [
+    {
+      "pid": 418710,
+      "args": [
+        "/home/ubuntu/vllm-venv/bin/python3",
+        "/home/ubuntu/vllm-venv/bin/vllm",
+        "serve",
+        "/home/ubuntu/models/Qwen4-35B-A3B-NVFP4",
+        "--served-model-name",
+        "Qwen4-35B-A3B-NVFP4",
+        "--tensor-parallel-size",
+        "2",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8084",
+        "--trust-remote-code",
+        "--dtype",
+        "half",
+        "--attention-backend",
+        "FLASH_ATTN_V100",
+        "--max-model-len",
+        "524288",
+        "--max-num-seqs",
+        "4",
+        "--gpu-memory-utilization",
+        "0.78",
+        "--max-num-batched-tokens",
+        "4096",
+        "--enable-prefix-caching",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_coder",
+        "--reasoning-parser",
+        "qwen3",
+        "--long-prefill-token-threshold",
+        "2048",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":4}"
+      ]
+    }
+  ],
+  "/health": {
+    "status": 200,
+    "body": ""
+  },
+  "/v1/models": {
+    "status": 200,
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "Qwen4-35B-A3B-NVFP4",
+          "object": "model",
+          "created": 1796487984,
+          "owned_by": "vllm",
+          "root": "/home/ubuntu/models/Qwen4-35B-A3B-NVFP4",
+          "parent": null,
+          "max_model_len": 524288,
+          "permission": [
+            {
+              "id": "modelperm-97f91af624ee9b16",
+              "object": "model_permission",
+              "created": 1796487984,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "/metrics": {
+    "status": 200,
+    "body": "vllm:num_requests_running{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.0\nvllm:num_requests_waiting{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.0\nvllm:kv_cache_usage_perc{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.12598425196850394\nvllm:num_preemptions_total{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.0"
+  },
+  "sha256": {
+    "/home/ubuntu/serve_vllm_tp2.sh": "d2939ade847590cdd530223768cd20142621b5fabababf4b5ab1353f285e6f5d",
+    "/home/ubuntu/qwen4-longctx-qualification-20261205/launch.sh": "d2939ade847590cdd530223768cd20142621b5fabababf4b5ab1353f285e6f5d",
+    "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py": "acf6280c328dec3d30f981f59116adc50f8328eb82e3b77fd800689330aa842d",
+    "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py": "de7f60b22cc8984088334b0e6b877091de278c50acdc3484d4b2647d17741788",
+    "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/v1/worker/qsa_runtime_prewarm.py": "fb37e69d02fea358867085168754f36cb618db22aa648202fea655c3a5e43669"
+  }
+}

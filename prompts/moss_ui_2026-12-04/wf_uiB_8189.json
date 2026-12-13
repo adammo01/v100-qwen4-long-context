@@ -1,0 +1,167 @@
+{
+ "prompt": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "MOSS-Image/moss_image_sft_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "4": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "MOSS-Image/qwen3.5_9b_w4a8_gptq.safetensors",
+    "type": "moss_image",
+    "device": "default"
+   }
+  },
+  "5": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "4",
+     0
+    ],
+    "text": "专业桌面软件界面设计稿，深色科技风格，正面平视，完整窗口，无透视变形。软件名「AI 视频批量生成工作台 v2.0」。\n\n顶部标题栏：左侧一个播放三角图标，旁边白色粗体标题「AI 视频批量生成工作台 v2.0」，最右侧只有三个圆形窗口按钮。\n\n整体深空灰黑背景，卡片为深灰玻璃质感，一像素细描边，圆角十二像素，强调色为橙红到洋红的渐变。\n\n左栏占百分之四十，从上到下三张卡片叠放。\n第一张是「模型」卡片，一个下拉框文字「MiniMax-H3 混合版」。\n第二张是「生成参数」卡片，四个小输入框，标签「宽度」「高度」「帧数」「步数」，下面一行复选框「四步加速」「一采」「二采放大」。\n第三张是「素材队列」卡片，三行文件条目，文件名依次为「fight60_seg1.mp4」「fight60_seg2.mp4」「fight60_seg3.mp4」，每条右侧一个绿色对勾。\n\n右栏占百分之六十。上方是预览区，深黑底，中央一张玄幻风格的缩略图，右下角小字「832x480 · 15.1s · 24fps」。\n下方是进度卡片，标题「生成进度」，一条橙色渐变进度条走到百分之六十，进度条右侧文字「2/4」。\n进度条下方三行日志：「已提交第 2 段」「采样中 3/4 步」「预计剩余 4 分 12 秒」。\n\n底部状态栏：左侧灰色小字「GPU0 使用率 98%」，中间「显存 25.9G / 32G」，右侧只有三个圆角按钮，从左到右依次是「暂停」「重试」「开始生成」，最后一个为橙红色实心主按钮带柔和光晕。不要再增加其他按钮。\n\n排版整齐对齐，留白克制，层次分明，专业商业级 UI 设计稿，高清细节，中文文字清晰锐利、笔画完整。"
+   }
+  },
+  "6": {
+   "class_type": "CLIPTextEncode",
+   "inputs": {
+    "clip": [
+     "4",
+     0
+    ],
+    "text": "低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。文字模糊，扭曲"
+   }
+  },
+  "7": {
+   "class_type": "EmptySD3LatentImage",
+   "inputs": {
+    "width": 1152,
+    "height": 816,
+    "batch_size": 1
+   }
+  },
+  "8": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "seed": 20261205,
+    "steps": 28,
+    "cfg": 3.0,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "positive": [
+     "5",
+     0
+    ],
+    "negative": [
+     "6",
+     0
+    ],
+    "latent_image": [
+     "7",
+     0
+    ],
+    "denoise": 1.0
+   }
+  },
+  "9": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "flux2-vae.safetensors"
+   }
+  },
+  "10": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "8",
+     0
+    ],
+    "vae": [
+     "9",
+     0
+    ]
+   }
+  },
+  "11": {
+   "class_type": "ImageScaleBy",
+   "inputs": {
+    "image": [
+     "10",
+     0
+    ],
+    "upscale_method": "lanczos",
+    "scale_by": 2.0
+   }
+  },
+  "12": {
+   "class_type": "VAEEncode",
+   "inputs": {
+    "pixels": [
+     "11",
+     0
+    ],
+    "vae": [
+     "9",
+     0
+    ]
+   }
+  },
+  "13": {
+   "class_type": "KSampler",
+   "inputs": {
+    "model": [
+     "1",
+     0
+    ],
+    "seed": 20261206,
+    "steps": 3,
+    "cfg": 1.1,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "positive": [
+     "5",
+     0
+    ],
+    "negative": [
+     "6",
+     0
+    ],
+    "latent_image": [
+     "12",
+     0
+    ],
+    "denoise": 0.15
+   }
+  },
+  "14": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "13",
+     0
+    ],
+    "vae": [
+     "9",
+     0
+    ]
+   }
+  },
+  "15": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "images": [
+     "14",
+     0
+    ],
+    "filename_prefix": "mossui_B"
+   }
+  }
+ }
+}

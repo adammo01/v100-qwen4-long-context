@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V100-S23 · 实时监控</title>
+<style>
+  :root{
+    --bg:#0a0d12; --panel:#12171f; --panel2:#161c26; --line:#1e2631;
+    --txt:#e6eaf2; --dim:#7b8595; --dim2:#4d5666;
+    --g0:#4d9fff; --g1:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:14px/1.5 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:16px 20px 28px; min-height:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1560px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:19px;font-weight:650;letter-spacing:.2px}
+  .brand .sub{font:12px var(--mono);color:var(--dim2)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;font:12px var(--mono);color:var(--dim);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:none}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+  .dot.off{background:var(--bad);box-shadow:0 0 0 3px rgba(248,113,113,.14)}
+  .dot.wait{background:var(--warn);box-shadow:0 0 0 3px rgba(251,191,36,.14);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .chip b{color:var(--txt);font-weight:600}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;gap:12px}
+  .row1{grid-template-columns:1fr 1fr 1fr}
+  .row2{grid-template-columns:1fr 1fr}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px 16px;position:relative;overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:2px;
+    background:linear-gradient(90deg,var(--accent,transparent),transparent 70%);
+    opacity:.85;
+  }
+  .card.gpu0{--accent:var(--g0)}
+  .card.gpu1{--accent:var(--g1)}
+  .card.cpu{--accent:var(--ok)}
+  .card.speed{--accent:var(--warn)}
+
+  .ctitle{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .ctitle .name{font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--dim)}
+  .ctitle .tag{margin-left:auto;font:11px var(--mono);color:var(--dim2)}
+
+  /* ---------- big metric ---------- */
+  .big{display:flex;align-items:flex-end;gap:6px;margin-bottom:2px}
+  .big .val{font:600 34px/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+  .big .unit{font:13px var(--mono);color:var(--dim);padding-bottom:4px}
+  .bar{height:5px;border-radius:3px;background:#0c1118;overflow:hidden;margin:9px 0 12px}
+  .bar > i{display:block;height:100%;width:0;border-radius:3px;transition:width .35s ease,background .35s ease}
+
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+  .kv .cell{min-width:0}
+  .kv .k{font:11px var(--mono);color:var(--dim2);letter-spacing:.3px}
+  .kv .v{font:600 15px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v small{font-size:11px;color:var(--dim);font-weight:400}
+
+  /* ---------- core bars ---------- */
+  .cores{display:flex;gap:2px;align-items:flex-end;height:40px;margin-top:12px}
+  .cores .slot{flex:1;min-width:0;height:100%;background:#0d131b;border-radius:1px;display:flex;align-items:flex-end;overflow:hidden}
+  .cores .slot > i{width:100%;height:3px;background:var(--ok);border-radius:1px;transition:height .3s ease,background .3s ease}
+
+  /* ---------- charts ---------- */
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px}
+  .chartbox h3{font:11px var(--mono);color:var(--dim);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+  .legend{display:flex;gap:12px;margin-left:auto;font-size:10px;letter-spacing:0;text-transform:none}
+  .legend span{display:inline-flex;align-items:center;gap:4px;color:var(--dim2)}
+  .legend em{width:8px;height:2px;border-radius:1px;display:inline-block}
+  canvas{display:block;width:100%;height:132px}
+
+  /* ---------- speed panel ---------- */
+  .hero{display:flex;align-items:flex-end;gap:8px;margin:0 0 12px}
+  .hero .val{font:600 56px/1 var(--mono);letter-spacing:-2.5px;font-variant-numeric:tabular-nums;transition:color .25s ease}
+  .hero .unit{font:13px var(--mono);color:var(--dim);padding-bottom:9px}
+  .hero .phase{font:11px var(--mono);color:var(--dim2);margin-left:auto;padding-bottom:9px;text-align:right;line-height:1.5}
+  .hero .phase b{color:var(--warn);font-weight:600}
+  .speedrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+  .speedrow .cell{background:#0d121a;border:1px solid #18202b;border-radius:8px;padding:9px 10px}
+  .speedrow .k{font:10px var(--mono);color:var(--dim2);letter-spacing:.4px;text-transform:uppercase}
+  .speedrow .v{font:600 19px var(--mono);font-variant-numeric:tabular-nums;margin-top:2px}
+  .reqline{
+    font:12px var(--mono);color:var(--dim);background:#0d121a;border:1px solid #18202b;
+    border-radius:8px;padding:9px 11px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+  }
+  .reqline b{color:var(--txt);font-weight:600}
+  .reqline .pill{background:#1a2330;border-radius:4px;padding:1px 6px;color:var(--dim)}
+
+  /* ---------- footer ---------- */
+  footer{
+    display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+    margin-top:12px;padding:11px 14px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;font:12px var(--mono);color:var(--dim);
+  }
+  footer .f{display:flex;gap:6px;align-items:center}
+  footer b{color:var(--txt);font-weight:600}
+  .mini{height:4px;width:56px;background:#0c1118;border-radius:2px;overflow:hidden}
+  .mini > i{display:block;height:100%;width:0;border-radius:2px;transition:width .35s}
+
+  .stale{opacity:.45;transition:opacity .4s}
+  .err{color:var(--bad)}
+
+  @media (max-width:1100px){
+    .row1{grid-template-columns:1fr 1fr}
+    .row1 .card.cpu{grid-column:1/-1}
+    .charts{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    body{padding:12px}
+    .row1{grid-template-columns:1fr}
+    .speedrow{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1 id="hTitle">V100-S23</h1>
+      <span class="sub" id="hSub">双 V100-SXM2-32G · NVLink</span>
+    </div>
+    <div class="chips">
+      <div class="chip"><span class="dot wait" id="dotConn"></span><span id="txtConn">连接中</span></div>
+      <div class="chip">服务 <b id="txtSvc">—</b></div>
+      <div class="chip">编译 <b id="txtBuild">—</b></div>
+      <a class="chip" href="/usage" title="查看上下文用量账本"
+         style="text-decoration:none;color:inherit;border-color:#2b3849">
+        <span class="dot" id="dotCtx" style="background:var(--g1);box-shadow:0 0 0 3px rgba(167,139,250,.14)"></span>
+        上下文 <b id="ctxNow">—</b> tok/h
+      </a>
+      <div class="chip" id="chipClock">--:--:--</div>
+    </div>
+  </header>
+
+  <div id="alert" style="display:none;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.42);border-radius:10px;padding:10px 14px;margin-bottom:12px;font:13px/1.5 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;color:#fca5a5">
+    <b>推理服务未运行</b> — <span id="alertDetail"></span>
+  </div>
+
+  <div class="grid row1">
+    <section class="card gpu0">
+      <div class="ctitle"><span class="name">GPU 0</span><span class="tag" id="g0tag">—</span></div>
+      <div class="big"><span class="val" id="g0pw">—</span><span class="unit">W</span></div>
+      <div class="bar"><i id="g0bar"></i></div>
+      <div class="kv">
+        <div class="cell"><div class="k">温度</div><div class="v" id="g0t">—</div></div>
+        <div class="cell"><div class="k">利用率</div><div class="v" id="g0u">—</div></div>
+        <div class="cell"><div class="k">显存</div><div class="v" id="g0mem">—</div></div>
+        <div class="cell"><div class="k">SM 频率</div><div class="v" id="g0clk">—</div></div>
+      </div>
+    </section>
+
+    <section class="card gpu1">
+      <div class="ctitle"><span class="name">GPU 1</span><span class="tag" id="g1tag">—</span></div>
+      <div class="big"><span class="val" id="g1pw">—</span><span class="unit">W</span></div>
+      <div class="bar"><i id="g1bar"></i></div>
+      <div class="kv">
+        <div class="cell"><div class="k">温度</div><div class="v" id="g1t">—</div></div>
+        <div class="cell"><div class="k">利用率</div><div class="v" id="g1u">—</div></div>
+        <div class="cell"><div class="k">显存</div><div class="v" id="g1mem">—</div></div>
+        <div class="cell"><div class="k">SM 频率</div><div class="v" id="g1clk">—</div></div>
+      </div>
+    </section>
+
+    <section class="card cpu">
+      <div class="ctitle"><span class="name">CPU</span><span class="tag">E5-2698B v3 · 32T</span></div>
+      <div class="big"><span class="val" id="cpuPct">—</span><span class="unit">%</span></div>
+      <div class="bar"><i id="cpuBar"></i></div>
+      <div class="kv">
+        <div class="cell"><div class="k">封装温度</div><div class="v" id="cpuTemp">—</div></div>
+        <div class="cell"><div class="k">平均主频</div><div class="v" id="cpuMhz">—</div></div>
+        <div class="cell"><div class="k">负载 1m</div><div class="v" id="cpuL1">—</div></div>
+        <div class="cell"><div class="k">负载 5m/15m</div><div class="v" id="cpuL5">—</div></div>
+      </div>
+      <div class="cores" id="coreBars"></div>
+    </section>
+  </div>
+
+  <div class="grid row2" style="margin-top:12px">
+    <section class="card speed">
+      <div class="ctitle"><span class="name">实时输出速度</span><span class="tag" id="thrAt">—</span></div>
+      <div class="hero">
+        <span class="val" id="sDec">—</span><span class="unit">tok/s</span>
+        <span class="phase" id="sPhase">等待数据</span>
+      </div>
+      <div class="speedrow">
+        <div class="cell"><div class="k">prefill</div><div class="v" id="sPre">—</div></div>
+        <div class="cell"><div class="k">活跃 / 槽位</div><div class="v" id="sRun">—</div></div>
+        <div class="cell"><div class="k" id="sBatchK">槽位上下文</div><div class="v" id="sBatch">—</div></div>
+        <div class="cell"><div class="k">显存</div><div class="v" id="sVram">—</div></div>
+        <div class="cell"><div class="k">采样</div><div class="v" id="sRate">1 Hz</div></div>
+      </div>
+      <div class="reqline" id="reqLine">
+        <span>尚无完成的请求</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ctitle"><span class="name">累计 / 环境</span><span class="tag" id="upTag">—</span></div>
+      <div class="speedrow" style="grid-template-columns:1fr 1fr">
+        <div class="cell"><div class="k">系统运行</div><div class="v" id="eUp">—</div></div>
+        <div class="cell"><div class="k">服务 PID</div><div class="v" id="ePid">—</div></div>
+      </div>
+      <div class="kv" style="margin-top:4px">
+        <div class="cell"><div class="k">内存</div><div class="v" id="eMem">—</div></div>
+        <div class="cell"><div class="k">根分区</div><div class="v" id="eDisk">—</div></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:12px">
+    <div class="ctitle">
+      <span class="name">上下文用量</span>
+      <span class="tag" id="ctxTag">今日 / 本周 / 本月</span>
+      <a href="/usage" style="margin-left:10px;font:11px var(--mono);color:var(--dim2);
+         text-decoration:none;border-bottom:1px dashed #2b3849">明细与时间查询 →</a>
+    </div>
+    <div class="speedrow" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
+      <div class="cell"><div class="k">最近 1 小时</div><div class="v" id="ctxHour">—</div></div>
+      <div class="cell"><div class="k">今日</div><div class="v" id="ctxToday">—</div></div>
+      <div class="cell"><div class="k">本周</div><div class="v" id="ctxWeek">—</div></div>
+      <div class="cell"><div class="k">本月</div><div class="v" id="ctxMonth">—</div></div>
+    </div>
+    <div class="kv" style="margin-top:10px">
+      <div class="cell"><div class="k">今日折算（API 等价）</div><div class="v" id="ctxYuan">—</div></div>
+      <div class="cell"><div class="k">今日缓存命中率</div><div class="v" id="ctxHit">—</div></div>
+      <div class="cell"><div class="k">本月折算</div><div class="v" id="ctxYuanM">—</div></div>
+      <div class="cell"><div class="k">账本记录</div><div class="v" id="ctxRows">—</div></div>
+    </div>
+  </section>
+
+  <div class="charts">
+    <div class="chartbox">
+      <h3>GPU 功耗 · 近 2 分钟
+        <span class="legend">
+          <span><em style="background:var(--g0)"></em>GPU0</span>
+          <span><em style="background:var(--g1)"></em>GPU1</span>
+        </span>
+      </h3>
+      <canvas id="cvPower"></canvas>
+    </div>
+    <div class="chartbox">
+      <h3>decode 吞吐 · 近 2 分钟
+        <span class="legend"><span><em style="background:var(--warn)"></em>tok/s</span></span>
+      </h3>
+      <canvas id="cvSpeed"></canvas>
+    </div>
+  </div>
+
+  <footer>
+    <div class="f">内存 <b id="fMem">—</b><span class="mini"><i id="fMemBar"></i></span></div>
+    <div class="f">磁盘 <b id="fDisk">—</b><span class="mini"><i id="fDiskBar"></i></span></div>
+    <div class="f">帧龄 <b id="fAge">—</b></div>
+    <div class="f" style="margin-left:auto">数据源 <b>nvidia-smi + /proc + ninfer 日志</b> · 1 Hz</div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var MAXPTS = 120;
+  var hist = { g0:[], g1:[], dec:[] };
+  var lastFrameAt = 0;
+  var es = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var setTxt = function(id, v){ var e = $(id); if(e && e.textContent !== v) e.textContent = v; };
+  var fmt = function(v, d){ return (v === null || v === undefined || isNaN(v)) ? "—" : Number(v).toFixed(d === undefined ? 1 : d); };
+  var esc = function(s){
+    return String(s === null || s === undefined ? "" : s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  };
+
+  function heatColor(pct){
+    if(pct < 60) return "var(--ok)";
+    if(pct < 85) return "var(--warn)";
+    return "var(--bad)";
+  }
+  function pwColor(pw, limit){
+    var r = limit ? pw / limit : 0;
+    if(r < .6) return "var(--ok)";
+    if(r < .87) return "var(--warn)";
+    return "var(--bad)";
+  }
+  function tempColor(t){
+    if(t < 65) return "var(--txt)";
+    if(t < 80) return "var(--warn)";
+    return "var(--bad)";
+  }
+  function dur(sec){
+    if(sec === null || sec === undefined) return "—";
+    sec = Math.floor(sec);
+    var d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60);
+    if(d > 0) return d + "d " + h + "h";
+    if(h > 0) return h + "h " + m + "m";
+    return m + "m";
+  }
+
+  /* ---------- 32 核柱 ---------- */
+  var coreEls = [];
+  (function buildCores(){
+    var host = $("coreBars");
+    for(var i = 0; i < 32; i++){
+      var slot = document.createElement("div");
+      slot.className = "slot";
+      slot.title = "core " + i;
+      var b = document.createElement("i");
+      slot.appendChild(b);
+      host.appendChild(slot);
+      coreEls.push(b);
+    }
+  })();
+
+  /* ---------- canvas ---------- */
+  function setupCanvas(cv){
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth || 600, h = cv.clientHeight || 132;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function drawChart(cv, series, yMax, unit){
+    var s = setupCanvas(cv), ctx = s.ctx, w = s.w, h = s.h;
+    var padL = 4, padR = 40, padT = 8, padB = 16;
+    var iw = w - padL - padR, ih = h - padT - padB;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 网格
+    ctx.strokeStyle = "#1a2230";
+    ctx.lineWidth = 1;
+    ctx.font = "10px " + getComputedStyle(document.body).getPropertyValue("--mono");
+    ctx.fillStyle = "#4d5666";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    for(var gi = 0; gi <= 4; gi++){
+      var y = padT + ih * gi / 4;
+      ctx.beginPath();
+      ctx.moveTo(padL, Math.round(y) + .5);
+      ctx.lineTo(padL + iw, Math.round(y) + .5);
+      ctx.stroke();
+      var val = yMax * (4 - gi) / 4;
+      ctx.fillText(val >= 100 ? Math.round(val) : val.toFixed(0), padL + iw + 6, y);
+    }
+
+    var n = 0;
+    series.forEach(function(s){ n = Math.max(n, s.data.length); });
+    if(n < 2){
+      ctx.fillStyle = "#3a4352";
+      ctx.textAlign = "center";
+      ctx.fillText("等待数据…", padL + iw/2, padT + ih/2);
+      return;
+    }
+
+    series.forEach(function(sr){
+      var d = sr.data;
+      if(d.length < 2) return;
+      var step = iw / (MAXPTS - 1);
+      var xoff = iw - (d.length - 1) * step;
+
+      // 面积
+      var grd = ctx.createLinearGradient(0, padT, 0, padT + ih);
+      grd.addColorStop(0, sr.fill || "rgba(77,159,255,.20)");
+      grd.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.beginPath();
+      ctx.moveTo(xoff, padT + ih);
+      for(var i = 0; i < d.length; i++){
+        var px = xoff + i * step;
+        var py = padT + ih - Math.min(1, d[i] / yMax) * ih;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(xoff + (d.length - 1) * step, padT + ih);
+      ctx.closePath();
+      ctx.fillStyle = grd;
+      ctx.fill();
+
+      // 线
+      ctx.beginPath();
+      for(var j = 0; j < d.length; j++){
+        var xx = xoff + j * step;
+        var yy = padT + ih - Math.min(1, d[j] / yMax) * ih;
+        if(j === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.strokeStyle = sr.color;
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      // 末端点 + 值
+      var lx = xoff + (d.length - 1) * step;
+      var ly = padT + ih - Math.min(1, d[d.length - 1] / yMax) * ih;
+      ctx.beginPath();
+      ctx.arc(lx, ly, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = sr.color;
+      ctx.fill();
+    });
+  }
+
+  function niceMax(v){
+    if(!v || v < 10) return 20;
+    var step = v <= 50 ? 10 : (v <= 200 ? 25 : (v <= 500 ? 50 : 100));
+    return Math.ceil(v * 1.2 / step) * step;
+  }
+
+  function redraw(){
+    var g2 = hist.g0.length && hist.g1.length
+      ? { g0: hist.g0, g1: hist.g1 } : null;
+    drawChart($("cvPower"), g2 ? [
+      { data: hist.g0, color: "#4d9fff", fill: "rgba(77,159,255,.18)" },
+      { data: hist.g1, color: "#a78bfa", fill: "rgba(167,139,250,.16)" }
+    ] : [], 320, "W");
+    var spdMax = 0;
+    for(var i = 0; i < hist.dec.length; i++){ if(hist.dec[i] > spdMax) spdMax = hist.dec[i]; }
+    drawChart($("cvSpeed"), hist.dec.length ? [
+      { data: hist.dec, color: "#fbbf24", fill: "rgba(251,191,36,.18)" }
+    ] : [], niceMax(spdMax), "tok/s");
+  }
+
+  /* ---------- 渲染一帧 ---------- */
+  function render(f){
+    lastFrameAt = Date.now();
+    document.body.classList.remove("stale");
+
+    var gpus = f.gpus || [];
+    for(var i = 0; i < 2; i++){
+      var g = gpus[i];
+      var p = i === 0 ? "g0" : "g1";
+      if(!g){
+        setTxt(p + "pw", "—"); setTxt(p + "t", "—"); setTxt(p + "u", "—");
+        setTxt(p + "mem", "—"); setTxt(p + "clk", "—"); setTxt(p + "tag", "缺失");
+        continue;
+      }
+      setTxt(p + "pw", fmt(g.pw, 1));
+      setTxt(p + "t", g.t + " °C");
+      setTxt(p + "u", g.u + " %");
+      setTxt(p + "mem", (g.mu/1024).toFixed(1) + " / " + (g.mt/1024).toFixed(0) + " GB");
+      setTxt(p + "clk", g.c + " / " + g.cm + " MHz");
+      setTxt(p + "tag", "上限 " + fmt(g.pl, 0) + " W");
+
+      var bar = $(p + "bar");
+      bar.style.width = Math.min(100, g.pw / (g.pl || 300) * 100) + "%";
+      bar.style.background = pwColor(g.pw, g.pl);
+
+      var tEl = $(p + "t");
+      tEl.style.color = tempColor(g.t);
+    }
+
+    // CPU
+    setTxt("cpuPct", fmt(f.cpu, 1));
+    var cb = $("cpuBar");
+    cb.style.width = Math.min(100, f.cpu || 0) + "%";
+    cb.style.background = heatColor(f.cpu || 0);
+
+    var temps = f.cores_temp || [];
+    setTxt("cpuTemp", (f.pkg_temp !== null && f.pkg_temp !== undefined) ? fmt(f.pkg_temp, 1) + " °C" : "—");
+    setTxt("cpuMhz", f.mhz ? (f.mhz/1000).toFixed(2) + " GHz" : "—");
+    var ld = f.load || [];
+    setTxt("cpuL1", ld.length ? fmt(ld[0], 2) : "—");
+    setTxt("cpuL5", ld.length > 2 ? fmt(ld[1],2) + " / " + fmt(ld[2],2) : "—");
+
+    var pcs = f.cores_pct || [];
+    for(var c = 0; c < coreEls.length; c++){
+      var v = pcs[c];
+      var el = coreEls[c];
+      if(v === null || v === undefined){
+        el.style.height = "3px"; el.style.background = "#1e2631";
+      }else{
+        el.style.height = Math.max(2, Math.min(40, v / 100 * 40)) + "px";
+        el.style.background = v > 0.5 ? heatColor(v) : "#1b2430";
+        el.parentNode.title = "core " + c + " · " + v.toFixed(0) + "%";
+      }
+    }
+
+    // 实时速度：优先 engine（llama-server /slots 差分），回退 ninfer 日志 stats
+    var eng = f.engine || null;
+    var thr = f.thr || null;
+    var live = null;
+
+    if(eng && eng.kind === "llama"){
+      live = {
+        decode: eng.decode, prefill: eng.prefill,
+        active: eng.active, slots: eng.slots, ctx: eng.ctx,
+        kind: "llama", port: eng.port, model: eng.model
+      };
+      setTxt("thrAt", "llama.cpp :" + eng.port + (eng.model ? " · " + eng.model : ""));
+      setTxt("sBatchK", "槽位上下文");
+      setTxt("sBatch", eng.ctx ? String(eng.ctx) : "—");
+      setTxt("sRate", "1 Hz · 差分");
+    }else if(eng && eng.kind === "ninfer"){
+      if(thr){
+        var tage = (thr.age === null || thr.age === undefined) ? 999 : thr.age;
+        var idle = tage > 3.5;
+        live = {
+          decode: idle ? 0 : thr.decode, prefill: idle ? 0 : thr.prefill,
+          active: thr.run, slots: null, ctx: null,
+          kind: "ninfer", port: eng.port, age: tage
+        };
+      }
+      setTxt("thrAt", "ninfer :" + eng.port);
+      setTxt("sBatchK", "batch");
+      setTxt("sBatch", thr ? thr.batch : "—");
+      setTxt("sRate", "1 Hz · 日志");
+    }else{
+      setTxt("thrAt", f.svc === "active" ? "引擎探测中…" : "无引擎");
+      setTxt("sBatchK", "槽位上下文");
+      setTxt("sBatch", "—");
+      setTxt("sRate", "—");
+      if(thr) live = { decode:0, prefill:0, active:0, slots:null, ctx:null, kind:"none", port:null };
+    }
+
+    if(live){
+      setTxt("sDec", fmt(live.decode, 1));
+      setTxt("sPre", fmt(live.prefill, 0));
+      setTxt("sRun", live.active + (live.slots ? " / " + live.slots : ""));
+      $("sDec").style.color = live.active > 0 ? "var(--txt)" : "var(--dim2)";
+      $("sPre").style.color = live.active > 0 ? "var(--txt)" : "var(--dim2)";
+      var ph;
+      if(live.active === 0) ph = "空闲 · 无活跃请求";
+      else if(live.prefill > live.decode && live.prefill > 5) ph = "<b>prefill</b> " + fmt(live.prefill, 0) + " tok/s";
+      else ph = live.active + " 个请求生成中";
+      $("sPhase").innerHTML = ph;
+    }else{
+      setTxt("sDec", "—"); setTxt("sPre", "—"); setTxt("sRun", "—"); setTxt("sBatch", "—");
+      $("sPhase").textContent = "等待引擎";
+    }
+
+    var vr = (gpus[0] && gpus[0].mu) ? (gpus[0].mu/1024).toFixed(1) + " GB" : "—";
+    setTxt("sVram", vr);
+
+    var done = f.done;
+    var rl = $("reqLine");
+    var html = null;
+    if(live && live.kind === "llama"){
+      html = '<span>引擎 <b>llama-server</b></span>'
+        + '<span>端口 <b>:' + live.port + '</b></span>'
+        + '<span>模型 <b>' + esc(live.model || "—") + '</b></span>'
+        + '<span class="pill">口径 Σ槽位 token 增量 ÷ 实际帧间隔</span>'
+        + '<span class="pill">空闲自动归零</span>';
+    }else if(done){
+      var html = '<span>最近请求 <b>#' + done.req + '</b></span>'
+        + '<span class="pill">' + done.finish + '</span>'
+        + '<span>ttft <b>' + done.ttft + ' ms</b></span>'
+        + '<span>prefill <b>' + done.prefill + '</b></span>'
+        + '<span>decode <b>' + fmt(done.decode,1) + ' tok/s</b></span>'
+        + '<span>生成 <b>' + done.gen + '</b> tok</span>'
+        + '<span>耗时 <b>' + fmt(done.wall,2) + ' s</b></span>'
+        + '<span>投机 <b>' + fmt(done.spec_pct,1) + '%</b> (' + fmt(done.spec,2) + ' tok/round)</span>'
+        + (done.at ? '<span style="color:var(--dim2)">' + done.at + '</span>' : '');
+    }
+    if(html && rl._html !== html){ rl.innerHTML = html; rl._html = html; }
+
+    // 环境
+    setTxt("eUp", dur(f.up));
+    setTxt("ePid", (f.pids && f.pids.length) ? f.pids.join(", ") : "—");
+    setTxt("upTag", f.up ? "up " + dur(f.up) : "—");
+
+    var m = f.mem || {};
+    setTxt("eMem", m.tot ? (100 - (m.avail/m.tot*100)).toFixed(1) + " %" : "—");
+    setTxt("fMem", m.tot ? (m.tot - m.avail).toFixed(1) + " / " + m.tot.toFixed(0) + " GB" : "—");
+    var mb = $("fMemBar");
+    mb.style.width = (m.pct || 0) + "%";
+    mb.style.background = heatColor(m.pct || 0);
+
+    var d = f.disk || {};
+    setTxt("eDisk", d.tot ? d.pct.toFixed(0) + " %" : "—");
+    setTxt("fDisk", d.tot ? d.free.toFixed(0) + " / " + d.tot.toFixed(0) + " GB 可用" : "—");
+    var db = $("fDiskBar");
+    db.style.width = (d.pct || 0) + "%";
+    db.style.background = heatColor(d.pct || 0);
+
+    var engineUp = !!(f.engine && f.engine.kind);
+    var svcTxt, svcOk;
+    if(f.engine && f.engine.kind === "llama"){
+      svcTxt = "llama :" + f.engine.port; svcOk = true;
+    }else if(f.engine && f.engine.kind === "ninfer"){
+      svcTxt = "ninfer :" + f.engine.port; svcOk = (f.svc === "active");
+    }else{
+      svcTxt = f.svc || "无"; svcOk = (f.svc === "active");
+    }
+    setTxt("txtSvc", svcTxt);
+    $("txtSvc").style.color = svcOk ? "var(--ok)" : "var(--bad)";
+    setTxt("txtBuild", f.building ? "进行中" : "空闲");
+    $("txtBuild").style.color = f.building ? "var(--warn)" : "var(--dim)";
+
+    // 主机标识与地址
+    if(f.host){ setTxt("hTitle", f.host); }
+    if(f.ip){
+      setTxt("hSub", "双 V100-SXM2-32G · NVLink · " + f.ip);
+    }
+
+    // 服务未运行时的显式提示
+    var alertBox = $("alert");
+    if(!svcOk && f.svc && !engineUp){
+      alertBox.style.display = "block";
+      var pids = (f.pids && f.pids.length) ? f.pids.join(",") : "无";
+      setTxt("alertDetail",
+        "ninfer-serve.service 状态为 " + f.svc +
+        "，GPU 显存已释放，8080 端口不会响应。此时页面的 decode/prefill 显示的是日志里的历史值，不代表实时速度。" +
+        "（PID: " + pids + "；如需恢复请 systemctl start ninfer-serve.service）");
+    }else{
+      alertBox.style.display = "none";
+    }
+
+    // 历史：仅在有活跃请求时记录 decode，空闲记 0，避免陈旧值画成平线
+    if(gpus.length >= 2){
+      hist.g0.push(gpus[0].pw); hist.g1.push(gpus[1].pw);
+      if(hist.g0.length > MAXPTS){ hist.g0.shift(); hist.g1.shift(); }
+    }
+    hist.dec.push(live ? live.decode : 0);
+    if(hist.dec.length > MAXPTS) hist.dec.shift();
+    redraw();
+
+    $("chipClock").textContent = new Date().toLocaleTimeString("zh-CN", {hour12:false});
+  }
+
+  /* ---------- SSE ---------- */
+  var es = null;
+  var retryCount = 0;
+  var MAX_RETRY = 8;
+
+  function connect(){
+    if(es) try{ es.close(); }catch(e){}
+    es = new EventSource("/api/stream");
+
+    es.onopen = function(){
+      $("dotConn").className = "dot on";
+      setTxt("txtConn", "已连接");
+      retryCount = 0;
+    };
+    es.onmessage = function(ev){
+      var d;
+      try{ d = JSON.parse(ev.data); }catch(e){ return; }
+      if(d.kind === "conn"){
+        $("dotConn").className = "dot " + (d.ok ? "on" : "off");
+        setTxt("txtConn", d.msg || (d.ok ? "已连接" : "未连接"));
+        return;
+      }
+      if(d.kind === "sample") render(d);
+    };
+    es.onerror = function(){
+      $("dotConn").className = "dot off";
+      document.body.classList.add("stale");
+      // 跨境链路偶发断流：EventSource 自带重连，但跨境丢包下可能连续失败，
+      // 这里叠加指数退避重连，最多重试 MAX_RETRY 次后转为长间隔保活。
+      retryCount++;
+      var delay = Math.min(15000, 1000 * Math.pow(1.6, Math.min(retryCount, 6)));
+      setTxt("txtConn", retryCount <= MAX_RETRY
+        ? "断开，" + Math.round(delay/1000) + "s 后重连…"
+        : "断线重连中…");
+      try{ es.close(); }catch(e){}
+      setTimeout(connect, delay);
+    };
+  }
+
+  /* ---------- 帧龄 + resize ---------- */
+  setInterval(function(){
+    if(!lastFrameAt){ setTxt("fAge", "—"); return; }
+    var age = (Date.now() - lastFrameAt) / 1000;
+    var el = $("fAge");
+    el.textContent = age.toFixed(1) + " s";
+    el.style.color = age > 3 ? "var(--bad)" : (age > 1.5 ? "var(--warn)" : "var(--dim)");
+    if(age > 6) document.body.classList.add("stale");
+  }, 500);
+
+  var rt = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(rt);
+    rt = setTimeout(redraw, 120);
+  });
+
+  /* ---------- 上下文用量（独立于 SSE 采样，30s 轮询账本） ---------- */
+  function fmtTok(n){
+    n = n || 0;
+    if(n >= 1e9) return (n/1e9).toFixed(2) + "B";
+    if(n >= 1e6) return (n/1e6).toFixed(2) + "M";
+    if(n >= 1e3) return (n/1e3).toFixed(1) + "K";
+    return Math.round(n).toString();
+  }
+  function fmtYuan(n){
+    n = n || 0;
+    if(n >= 100) return "¥" + n.toFixed(1);
+    if(n >= 1) return "¥" + n.toFixed(2);
+    return "¥" + n.toFixed(3);
+  }
+  function loadCtx(){
+    fetch("/api/usage/snapshot", {cache:"no-store"}).then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || !j.ok) return;
+        var d = j.data || {};
+        var h = d.hour || {}, t = d.today || {}, w = d.week || {}, m = d.month || {};
+        setTxt("ctxNow", fmtTok(h.per_hour_window || h.total_tok || 0));
+        setTxt("ctxHour", fmtTok(h.total_tok || 0) + " tok");
+        setTxt("ctxToday", fmtTok(t.total_tok || 0) + " tok");
+        setTxt("ctxWeek", fmtTok(w.total_tok || 0) + " tok");
+        setTxt("ctxMonth", fmtTok(m.total_tok || 0) + " tok");
+        setTxt("ctxYuan", fmtYuan(t.ds_yuan));
+        setTxt("ctxYuanM", fmtYuan(m.ds_yuan));
+        setTxt("ctxHit", (t.cache_hit_pct || 0).toFixed(1) + "%");
+        setTxt("ctxRows", (d.db && d.db.rows ? d.db.rows.toLocaleString() : "—") + " 条");
+        var dot = $("dotCtx");
+        if(dot) dot.className = "dot " + (d.db && d.db.rows ? "on" : "off");
+      })
+      .catch(function(){
+        var dot = $("dotCtx");
+        if(dot) dot.className = "dot off";
+      });
+  }
+  loadCtx();
+  setInterval(loadCtx, 30000);
+
+  connect();
+
+  /* ---------- 首屏完整性自检 + 自动重载 ----------
+     跨境链路丢包时，首次 HTML 可能被截断（实测同一 URL 返回长度在
+     23875/6199/16150/0 之间随机）。截断的页面里关键 DOM 会缺失，
+     表现为「一直转圈 / 数值永远不更新」。检测到关键元素缺失就重载。 */
+  (function guardFirstLoad(){
+    var need = ["g0pw","sDec","coreBars","cvPower","alert"];
+    var missing = need.filter(function(id){ return !document.getElementById(id); });
+    if(missing.length === 0) return;
+    var n = parseInt(sessionStorage.getItem("_v100_reload") || "0", 10);
+    if(n >= 5) return;                 // 最多重载 5 次
+    sessionStorage.setItem("_v100_reload", String(n + 1));
+    setTimeout(function(){ location.reload(); }, 800 * (n + 1));
+  })();
+})();
+</script>
+<a href="/bench" target="_blank" rel="noopener"
+   style="position:fixed;right:18px;bottom:18px;z-index:99999;
+          display:inline-flex;align-items:center;gap:7px;
+          background:#1f6feb;color:#fff;text-decoration:none;
+          font:600 13px/1 -apple-system,'Segoe UI','PingFang SC',sans-serif;
+          padding:11px 16px;border-radius:99px;
+          box-shadow:0 6px 20px rgba(31,111,235,.45)">
+  <span style="font-size:15px">⚡</span> 并发压测
+</a>
+</body>
+</html>

@@ -1,0 +1,14 @@
+ready 1469555 [('0', '16', '5915'), ('1', '16', '5915')] engine-1797139228612484310.log
+thinking_and_answer PASS
+automatic_tool_call PASS
+original_2k_ocr PASS
+eight_original_2k PASS
+pixel_budget_rejection PASS
+context_rejection PASS
+ONLINE
+(EngineCore pid=1469878) INFO 12-13 13:22:53 [kv_cache_utils.py:3382] GPU KV cache size: 768,052 tokens
+(Worker_TP0 pid=1469957) Q4_PREFLIGHT rank=0 plans=16 verified=16 free_mib=5915
+(Worker_TP1 pid=1469958) Q4_PREFLIGHT rank=1 plans=16 verified=16 free_mib=5915
+2026-12-13 13:20:28 launched 1469555 engine-1797139228612484310.log
+2026-12-13 13:23:34 healthy 1469555
+{'context': 400, 'token_budget': 429, 'fifth_request': 429, 'after_disconnect': 200}

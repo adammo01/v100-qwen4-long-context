@@ -1,0 +1,91 @@
+{
+  "context": [
+    400,
+    {
+      "error": {
+        "message": "Input 35 + output 524287 exceeds 524288 tokens.",
+        "type": "admission_error",
+        "code": "context_length_exceeded",
+        "param": null
+      }
+    }
+  ],
+  "token_budget": [
+    429,
+    {
+      "error": {
+        "message": "Busy: reserved 408576, request needs 309248, admission budget 655360. Retry after another request finishes.",
+        "type": "admission_error",
+        "code": "token_capacity_exceeded",
+        "param": null
+      }
+    }
+  ],
+  "fifth_request": [
+    429,
+    {
+      "error": {
+        "message": "Four requests are already admitted; retry later.",
+        "type": "admission_error",
+        "code": "concurrency_limit",
+        "param": null
+      }
+    }
+  ],
+  "after_disconnect": [
+    200,
+    {
+      "id": "chatcmpl-b6bbaf69b220b832",
+      "object": "chat.completion",
+      "created": 1796518557,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "1. **African Elephant** — African savannas, grasslands, and open woodlands.\n\n2. **Bengal Tiger** — Tropical",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "length",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 35,
+        "total_tokens": 67,
+        "completion_tokens": 32,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 35,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 8.196600538212806e-05,
+          "prefill_s": 0.29589232700527646,
+          "decode_s": 0.15838207199703902,
+          "inference_s": 0.4542743990023155,
+          "ttft_s": 0.3016195297241211
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  ],
+  "health": 200
+}

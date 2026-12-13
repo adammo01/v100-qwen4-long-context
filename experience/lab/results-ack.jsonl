@@ -1,0 +1,1 @@
+{"task": "ts02-no-false-alarm", "class": "误判", "run": 1, "url": "http://192.168.1.53:8080/v1/chat/completions", "pass": false, "steps": 18, "prelude": 0, "ledger": 0, "stops": 0, "max_repeat": 2, "secs": 147.1, "after": {"result": "未提交", "commit": null, "inp": {"s": "2026-02-01", "e": "2026-01-20"}}, "err": null, "sessions": ["33d2e6f47ae7d695"]}

@@ -1,0 +1,8 @@
+{
+  "worker": "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py",
+  "original_sha": "085d9d99a9cb1107ff87f0ad533b6accb2042a87408a30d284b80600be7dfbf4",
+  "patched_sha": "de7f60b22cc8984088334b0e6b877091de278c50acdc3484d4b2647d17741788",
+  "helper_sha": "fb37e69d02fea358867085168754f36cb618db22aa648202fea655c3a5e43669",
+  "backup": "runtime-patch/gpu_worker.before.py",
+  "hook": "after initial snapshot, before KV profiling"
+}

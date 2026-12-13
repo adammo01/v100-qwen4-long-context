@@ -1,0 +1,62 @@
+{
+  "hashes_verified": true,
+  "rank": 2,
+  "alpha": 2,
+  "target_modules": 52,
+  "target_parameters": 26,
+  "tensor_count": 156,
+  "nonfinite": [],
+  "parse_failures": [],
+  "samples": [
+    {
+      "key": "base_model.model.model.language_model.layers.10.linear_attn.out_proj.lora_A.weight",
+      "shape": [
+        2,
+        4096
+      ],
+      "dtype": "torch.float32"
+    },
+    {
+      "key": "base_model.model.model.language_model.layers.10.linear_attn.out_proj.lora_B.weight",
+      "shape": [
+        2048,
+        2
+      ],
+      "dtype": "torch.float32"
+    },
+    {
+      "key": "base_model.model.model.language_model.layers.10.mlp.experts.lora_A.weight",
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "torch.float32"
+    },
+    {
+      "key": "base_model.model.model.language_model.layers.10.mlp.experts.lora_B.weight",
+      "shape": [
+        2048,
+        512
+      ],
+      "dtype": "torch.float32"
+    },
+    {
+      "key": "base_model.model.model.language_model.layers.10.mlp.shared_expert.down_proj.lora_A.weight",
+      "shape": [
+        2,
+        512
+      ],
+      "dtype": "torch.float32"
+    },
+    {
+      "key": "base_model.model.model.language_model.layers.10.mlp.shared_expert.down_proj.lora_B.weight",
+      "shape": [
+        2048,
+        2
+      ],
+      "dtype": "torch.float32"
+    }
+  ],
+  "loader_result": "loaded",
+  "loaded_modules": 78
+}

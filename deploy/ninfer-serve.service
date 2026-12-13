@@ -1,0 +1,29 @@
+[Unit]
+Description=NInfer serve - Coder390 NVFP4 W4A4 MTP (Qwen3.8-27B, V100 TP2, native 262K, vision)
+After=network.target
+Conflicts=swift-iq3-serve.service swift-iq4-serve.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ninfer
+ExecStart=/home/ubuntu/ninfer/ninfer-0.2.2-linux-x86_64-sm70-cuda12.8/bin/ninfer-serve \
+  /home/ubuntu/ninfer/models/coder390/coder390-w4a4-mtp.ninfer \
+  --host 0.0.0.0 --port 8082 --tp 2 --devices 0,1 \
+  --max-context 262144 --kv-capacity auto --kv-dtype int8 \
+  --prefill-chunk 2560 --spec mtp --draft-tokens 5 --lm-head-draft \
+  --max-concurrency 1 --max-pending-requests 32 --pending-timeout-ms 600000 \
+  --default-max-tokens 32768 --no-thinking --presence-penalty 0 --frequency-penalty 0 \
+  --volta-long-attention --prefix-cache-tokens 1500000 \
+  --vision --vision-device gpu \
+  --request-log-jsonl /home/ubuntu/ninfer/logs/requests.jsonl \
+  --log-stats-interval-ms 1000
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=20
+StandardOutput=append:/home/ubuntu/ninfer/logs/systemd-ninfer.log
+StandardError=append:/home/ubuntu/ninfer/logs/systemd-ninfer.log
+
+[Install]
+WantedBy=multi-user.target

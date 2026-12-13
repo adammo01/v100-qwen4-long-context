@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V100-S23 · 上下文用量账本</title>
+<style>
+  :root{
+    --bg:#0a0d12; --panel:#12171f; --panel2:#161c26; --line:#1e2631;
+    --txt:#e6eaf2; --dim:#7b8595; --dim2:#4d5666;
+    --g0:#4d9fff; --g1:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --cached:#5a6885;
+    --mono:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:14px/1.5 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:16px 20px 40px; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1560px;margin:0 auto}
+
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:19px;font-weight:650;letter-spacing:.2px}
+  .brand .sub{font:12px var(--mono);color:var(--dim2)}
+  nav{display:flex;gap:8px;margin-left:auto}
+  nav a{
+    text-decoration:none;color:var(--dim);font:12px var(--mono);
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+  }
+  nav a.on{color:var(--txt);border-color:#2c3a4d;background:var(--panel2)}
+  nav a:hover{color:var(--txt)}
+
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px 16px;position:relative;overflow:hidden;
+  }
+  .grid{display:grid;gap:12px;margin-bottom:12px}
+  .r4{grid-template-columns:repeat(4,1fr)}
+  .r3{grid-template-columns:repeat(3,1fr)}
+  .r2{grid-template-columns:1fr 1fr}
+
+  .ctitle{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .ctitle .name{font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+  .ctitle .tag{margin-left:auto;font:11px var(--mono);color:var(--dim2)}
+
+  .big{display:flex;align-items:flex-end;gap:6px}
+  .big .val{font:600 32px/1 var(--mono);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+  .big .unit{font:12px var(--mono);color:var(--dim);padding-bottom:4px}
+  .hint{font:11px var(--mono);color:var(--dim2);margin-top:8px;line-height:1.6}
+
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin-top:10px}
+  .kv .k{font:11px var(--mono);color:var(--dim2);letter-spacing:.3px}
+  .kv .v{font:600 15px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .v small{font-size:11px;color:var(--dim);font-weight:400}
+
+  /* toolbar */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px}
+  .seg{display:flex;gap:4px;background:#0c1118;border:1px solid var(--line);border-radius:9px;padding:3px}
+  .seg button{
+    background:transparent;border:0;color:var(--dim);cursor:pointer;
+    font:12px var(--mono);padding:6px 11px;border-radius:7px;white-space:nowrap;
+  }
+  .seg button:hover{color:var(--txt)}
+  .seg button.on{background:var(--panel2);color:var(--txt);box-shadow:inset 0 0 0 1px #2b3849}
+  .toolbar input[type=datetime-local]{
+    background:#0c1118;border:1px solid var(--line);border-radius:8px;color:var(--txt);
+    font:12px var(--mono);padding:7px 9px;color-scheme:dark;
+  }
+  .toolbar .lbl{font:11px var(--mono);color:var(--dim2)}
+  .btn{
+    background:#1f6feb;border:0;color:#fff;cursor:pointer;border-radius:8px;
+    font:600 12px var(--mono);padding:8px 14px;
+  }
+  .btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  .btn:active{transform:translateY(1px)}
+  .spacer{margin-left:auto}
+
+  /* chart */
+  #chartBox{padding:6px 4px 0}
+  svg{display:block;width:100%}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font:11px var(--mono);color:var(--dim);margin:4px 2px 10px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+  /* table */
+  .tblwrap{overflow:auto;max-height:520px;border-radius:8px;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font:12px var(--mono);font-variant-numeric:tabular-nums}
+  th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #171e28}
+  th{position:sticky;top:0;background:#10151d;color:var(--dim2);font-weight:600;
+     font-size:11px;letter-spacing:.4px;text-align:right;z-index:2}
+  th:first-child,td:first-child{text-align:left}
+  tbody tr:hover{background:#151b25}
+  td.dim{color:var(--dim)}
+  .num.pos{color:var(--ok)}
+  .pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;
+        background:#1a2230;color:var(--dim);border:1px solid #232f3f}
+  .pill.full{color:var(--warn);border-color:#3a2f16;background:#221b0e}
+  .pill.cancel{color:var(--bad);border-color:#3a1f1f;background:#221010}
+  .pill.ok{color:var(--ok);border-color:#16362c;background:#0e2019}
+
+  .pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .pricegrid .f{display:flex;flex-direction:column;gap:5px}
+  .pricegrid label{font:11px var(--mono);color:var(--dim2)}
+  .pricegrid input{
+    background:#0c1118;border:1px solid var(--line);border-radius:8px;color:var(--txt);
+    font:12px var(--mono);padding:7px 9px;
+  }
+  .note{font:11px/1.7 var(--mono);color:var(--dim2);margin-top:12px}
+  .note b{color:var(--dim)}
+  #toast{
+    position:fixed;right:20px;bottom:20px;z-index:99;
+    background:#16362c;color:#a7f3d0;border:1px solid #1f5a47;border-radius:9px;
+    font:12px var(--mono);padding:10px 15px;opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  #toast.on{opacity:1}
+  #toast.err{background:#2a1414;color:#fca5a5;border-color:#5a2020}
+  .muted{color:var(--dim2)}
+  .right{text-align:right}
+  @media (max-width:1180px){.r4{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr}}
+  @media (max-width:720px){.r4,.r3,.r2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>上下文用量账本</h1>
+      <span class="sub" id="srcTag">qwen3.8-27b · ninfer</span>
+    </div>
+    <nav>
+      <a href="/">实时监控</a>
+      <a href="/usage" class="on">用量账本</a>
+      <a href="/bench" target="_blank" rel="noopener">并发压测</a>
+    </nav>
+  </header>
+
+  <!-- 时间范围 -->
+  <div class="card toolbar" style="margin-bottom:12px">
+    <span class="lbl">范围</span>
+    <div class="seg" id="quick">
+      <button data-r="1h">1 小时</button>
+      <button data-r="6h">6 小时</button>
+      <button data-r="24h" class="on">24 小时</button>
+      <button data-r="today">今天</button>
+      <button data-r="week">本周</button>
+      <button data-r="month">本月</button>
+      <button data-r="all">全部</button>
+    </div>
+    <span class="lbl">粒度</span>
+    <div class="seg" id="units">
+      <button data-u="minute">分</button>
+      <button data-u="hour" class="on">时</button>
+      <button data-u="day">日</button>
+      <button data-u="week">周</button>
+      <button data-u="month">月</button>
+    </div>
+    <span class="spacer"></span>
+    <input type="datetime-local" id="fFrom">
+    <span class="lbl">→</span>
+    <input type="datetime-local" id="fTo">
+    <button class="btn ghost" id="btnApply">应用</button>
+    <button class="btn ghost" id="btnAuto" title="每 10 秒刷新">自动 ⟳</button>
+  </div>
+
+  <!-- 核心指标 -->
+  <div class="grid r4">
+    <div class="card">
+      <div class="ctitle"><span class="name">平均每小时上下文</span><span class="tag" id="rateTag">窗口均摊</span></div>
+      <div class="big"><span class="val" id="mRate">--</span><span class="unit">tok/h</span></div>
+      <div class="hint" id="mRateHint">—</div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="name">区间总处理量</span><span class="tag" id="mSpan">—</span></div>
+      <div class="big"><span class="val" id="mTotal">--</span><span class="unit">tok</span></div>
+      <div class="hint" id="mTotalHint">上下文 = 输入 + 输出</div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="name">缓存命中率</span><span class="tag">前缀复用</span></div>
+      <div class="big"><span class="val" id="mHit">--</span><span class="unit">%</span></div>
+      <div class="hint" id="mHitHint">命中部分不重算 prefill</div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span class="name">折算成本</span><span class="tag">可改单价</span></div>
+      <div class="big"><span class="val" id="mYuan">--</span><span class="unit">元</span></div>
+      <div class="hint" id="mCredit">—</div>
+    </div>
+  </div>
+
+  <!-- 固定窗口快照 -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="ctitle"><span class="name">滚动快照</span><span class="tag" id="snapTag">最近 / 今日 / 本周 / 本月</span></div>
+    <div class="grid r4" style="margin:0" id="snap"></div>
+  </div>
+
+  <!-- 图表 -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="ctitle"><span class="name">上下文吞吐</span><span class="tag" id="chartTag">—</span></div>
+    <div class="legend">
+      <span><i style="background:var(--g0)"></i>未缓存输入</span>
+      <span><i style="background:var(--cached)"></i>缓存命中</span>
+      <span><i style="background:var(--ok)"></i>输出</span>
+      <span class="muted" id="chartNote"></span>
+    </div>
+    <div id="chartBox"><svg id="chart" height="260"></svg></div>
+  </div>
+
+  <!-- 分桶明细 -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="ctitle"><span class="name">分桶明细</span><span class="tag" id="tblTag">—</span></div>
+    <div class="tblwrap">
+      <table>
+        <thead><tr>
+          <th>时间</th><th>请求</th><th>输入</th><th>缓存命中</th><th>未缓存</th><th>输出</th>
+          <th>上下文合计</th><th>等效 tok/h *</th>
+        </tr></thead>
+        <tbody id="tbl"><tr><td colspan="8" class="muted">加载中…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">* 按该桶的<b>真实覆盖时长</b>归一化（进行中的桶只算到当前时刻），所以"进行中"的桶在刚开桶时波动会比较大。</p>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="ctitle"><span class="name">最近请求</span><span class="tag" id="evtTag">—</span></div>
+    <div class="tblwrap" style="max-height:360px">
+      <table>
+        <thead><tr>
+          <th>时间</th><th>req</th><th>结束原因</th><th>输入</th><th>缓存</th><th>输出</th>
+          <th>复用方式</th><th>TTFT</th><th>decode</th>
+        </tr></thead>
+        <tbody id="evt"><tr><td colspan="9" class="muted">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 计费口径 -->
+  <div class="card">
+    <div class="ctitle"><span class="name">计价口径</span><span class="tag">改完即生效</span></div>
+    <div class="pricegrid" id="priceForm">
+      <div class="f"><label>输入·未命中缓存（元/百万 tok）</label><input id="p_ds_in_miss" type="number" step="0.01"></div>
+      <div class="f"><label>输入·命中缓存（元/百万 tok）</label><input id="p_ds_in_hit" type="number" step="0.01"></div>
+      <div class="f"><label>输出（元/百万 tok）</label><input id="p_ds_out" type="number" step="0.01"></div>
+      <div class="f"><label>积分单价（元/积分）</label><input id="p_wb_yuan_per_credit" type="number" step="0.0001"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px">
+      <button class="btn" id="btnSavePrice">保存单价</button>
+      <button class="btn ghost" id="btnResetPrice">恢复默认</button>
+    </div>
+    <p class="note">
+      <b>原始账（不做任何加权）</b>：每次请求的 <span class="muted">prompt</span> = 该轮真正送进模型的上下文长度（含缓存命中部分）；
+      <span class="muted">cache</span> = 其中命中前缀缓存、无需重算的部分；<span class="muted">gen</span> = 输出 token。<br>
+      <b>上下文处理量</b> = prompt + gen，即页面主指标。<b>真正计算量</b> = (prompt − cache) + gen。<br>
+      <b>折算链路只有一条</b>：未命中输入 × <span class="muted">in_miss</span> ＋ 缓存命中 × <span class="muted">in_hit</span> ＋ 输出 × <span class="muted">out</span> ＝ 等价 API 成本；
+      再 ÷ <span class="muted">积分单价</span> 得到"相当于用掉多少额度"。<br>
+      <b>为什么不用"每积分 N 个 token"</b>：本机缓存命中率 86%，缓存读取在真实计费里几乎不花钱。若把 1.6 亿 token 一律按固定当量折算，
+      成本会被低估约 11 倍——那比不折算更误导。<br>
+      <b>数据来源</b>：ninfer systemd 日志的 <span class="muted">[req N] done</span> 行，采集线程每 3 秒增量落库，不改动引擎与 loopguard。<br>
+      <b>注意</b>：金额只是"如果这些调用走外部 API 大概多少钱"，不是真实账单；单价请改成你手上的实际报价。
+    </p>
+  </div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var state = {
+    range: "24h",
+    unit: "hour",
+    from: null,
+    to: null,
+    auto: false,
+    timer: null,
+    pricing: null,
+    last: null
+  };
+
+  // 计价参数：只保留"token 单价"和"积分单价"两组。
+  // 刻意不做"每积分固定 N 个 token"的换算：本机缓存命中率 86%，
+  // 缓存读取在真实计费里几乎不花钱，用固定 token 当量会把成本低估一个数量级。
+  var PRICE_KEYS = ["ds_in_miss", "ds_in_hit", "ds_out", "wb_yuan_per_credit"];
+  var PRICE_DEFAULT = {ds_in_miss: 2.0, ds_in_hit: 0.5, ds_out: 8.0, wb_yuan_per_credit: 0.01556};
+
+  function $(id){ return document.getElementById(id); }
+
+  function toast(msg, isErr){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "on" + (isErr ? " err" : "");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.className = ""; }, 2600);
+  }
+
+  function fmtInt(n){
+    n = Math.round(n || 0);
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function fmtTok(n){
+    n = n || 0;
+    if (n >= 1e9) return (n/1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n/1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n/1e3).toFixed(1) + "K";
+    return Math.round(n).toString();
+  }
+  function fmtMoney(n){
+    n = n || 0;
+    if (n <= 0) return "0.00";
+    if (n >= 100) return n.toFixed(1);
+    if (n >= 1) return n.toFixed(2);
+    if (n >= 0.01) return n.toFixed(3);
+    return n.toFixed(4);
+  }
+  function pad2(x){ return (x < 10 ? "0" : "") + x; }
+  function localInput(ts){
+    var d = new Date(ts * 1000);
+    return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()) +
+           "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  // ---- 范围计算
+  function rangeBounds(name){
+    var now = Date.now()/1000;
+    var d = new Date();
+    var midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()/1000;
+    if (name === "1h")    return [now - 3600, null];
+    if (name === "6h")    return [now - 6*3600, null];
+    if (name === "24h")   return [now - 24*3600, null];
+    if (name === "today") return [midnight, null];
+    if (name === "week")  return [midnight - ((d.getDay() + 6) % 7) * 86400, null];
+    if (name === "month") return [new Date(d.getFullYear(), d.getMonth(), 1).getTime()/1000, null];
+    return [null, null];
+  }
+
+  function autoUnit(from, to){
+    var now = Date.now()/1000;
+    var span = ((to || now) - (from || (now - 86400*7))) / 3600;
+    if (span <= 2.5) return "minute";
+    if (span <= 72) return "hour";
+    if (span <= 24*90) return "day";
+    return "week";
+  }
+
+  function setUnitUI(u){
+    var bs = $("units").querySelectorAll("button");
+    for (var i=0;i<bs.length;i++) bs[i].className = (bs[i].dataset.u === u ? "on" : "");
+  }
+
+  // ---- 拉数据
+  function api(path){
+    return fetch(path, {cache:"no-store"}).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j.ok) throw new Error(j.error || "接口错误");
+      return j.data;
+    });
+  }
+
+  function load(){
+    var q = ["unit=" + state.unit];
+    if (state.from != null) q.push("from=" + Math.floor(state.from));
+    if (state.to != null) q.push("to=" + Math.floor(state.to));
+    q.push("limit=3000");
+    api("/api/usage/query?" + q.join("&")).then(render).catch(function(e){
+      toast("加载失败: " + e.message, true);
+    });
+  }
+
+  function loadSnapshot(){
+    api("/api/usage/snapshot").then(renderSnapshot).catch(function(){});
+  }
+
+  function loadEvents(){
+    api("/api/usage/events?limit=150").then(renderEvents).catch(function(){});
+  }
+
+  // ---- 渲染
+  function render(d){
+    state.last = d;
+    var t = d.derived || {};
+    var span = d.start && d.end ? (d.end - d.start)/3600 : (d.start ? (d.now - d.start)/3600 : (t.span_hours || 0));
+
+    $("mRate").textContent = fmtTok(t.per_hour_window || 0);
+    $("rateTag").textContent = d.start ? "窗口均摊" : "全程均摊";
+    $("mRateHint").innerHTML =
+      "输入 <b>" + fmtTok(t.prompt_per_hour || 0) + "</b>/h ＋ 输出 <b>" + fmtTok(t.gen_per_hour || 0) + "</b>/h<br>" +
+      "活跃时段均摊 <b>" + fmtTok(t.per_hour_active || 0) + "</b>/h（仅算有请求的区间）";
+
+    $("mTotal").textContent = fmtTok(t.total_tok || 0);
+    $("mSpan").textContent = span > 0 ? (span >= 48 ? (span/24).toFixed(1) + " 天" : span.toFixed(1) + " 小时") : "—";
+    $("mTotalHint").innerHTML =
+      "输入 <b>" + fmtTok(t.prompt_tok || 0) + "</b> ＋ 输出 <b>" + fmtTok(t.gen_tok || 0) + "</b>" +
+      "<br>共 <b>" + fmtInt(t.req || 0) + "</b> 次请求，均 <b>" + fmtTok(t.req ? t.total_tok/t.req : 0) + "</b>/次";
+
+    $("mHit").textContent = (t.cache_hit_pct || 0).toFixed(1);
+    $("mHitHint").innerHTML =
+      "命中 <b>" + fmtTok(t.cached_tok || 0) + "</b>，需重算 <b>" + fmtTok(t.uncached_tok || 0) + "</b>" +
+      "<br>真正计算量（含输出）<b>" + fmtTok(t.uncached_tok + t.gen_tok) + "</b>";
+
+    $("mYuan").textContent = fmtMoney(t.ds_yuan || 0);
+    var ypc = (d.pricing && d.pricing.wb_yuan_per_credit) || 0;
+    $("mCredit").innerHTML =
+      "≈ <b>" + fmtInt(t.wb_credits || 0) + "</b> WorkBuddy 积分" +
+      (ypc ? "（¥" + ypc + "/积分）" : "") + "<br>" +
+      "单次均值 ¥" + fmtMoney(t.ds_yuan_per_req || 0) + " · " + (t.credits_per_req || 0) + " 积分";
+
+    $("chartTag").textContent = d.buckets.length + " 个桶 · 粒度 " + unitName(d.unit);
+    $("chartNote").textContent = d.buckets_truncated ? "（桶数超上限，仅显示最近 3000 个）" : "";
+    $("tblTag").textContent = fmtInt(t.req || 0) + " 次 · 合计 " + fmtTok(t.total_tok || 0) + " tok";
+
+    drawChart(d.buckets, d.unit);
+    renderTable(d.buckets, d.unit);
+    applyPricingUI(d.pricing);
+  }
+
+  function unitName(u){
+    return ({minute:"分", hour:"小时", day:"天", week:"周", month:"月"})[u] || u;
+  }
+
+  function renderSnapshot(d){
+    var keys = [["hour","最近 1 小时"],["today","今日"],["week","本周"],["month","本月"]];
+    var html = "";
+    for (var i=0;i<keys.length;i++){
+      var k = keys[i][0], label = keys[i][1], x = d[k] || {};
+      html +=
+        '<div class="card" style="background:#0f141c">' +
+          '<div class="ctitle" style="margin-bottom:8px"><span class="name">' + label + '</span>' +
+          '<span class="tag">' + fmtInt(x.req || 0) + ' 次</span></div>' +
+          '<div class="big"><span class="val" style="font-size:22px">' + fmtTok(x.total_tok || 0) + '</span>' +
+          '<span class="unit">tok</span></div>' +
+          '<div class="hint" style="margin-top:6px">' +
+            '<b>' + fmtTok(x.per_hour_window || 0) + '</b>/h · 命中 ' + (x.cache_hit_pct || 0).toFixed(0) + '%' +
+            '<br>¥' + fmtMoney(x.ds_yuan || 0) + ' · ' + fmtInt(x.wb_credits || 0) + ' 积分' +
+          '</div>' +
+        '</div>';
+    }
+    $("snap").innerHTML = html;
+    if (d.db) $("snapTag").textContent = "库里 " + fmtInt(d.db.rows) + " 条记录";
+  }
+
+  function drawChart(buckets, unit){
+    var svg = $("chart");
+    // 用容器真实像素宽度做坐标系，避免 viewBox 缩放到非等比时文字被横向拉扁
+    var W = Math.max(320, Math.round($("chartBox").clientWidth || 1000));
+    var H = 260, padL = 54, padR = 12, padT = 12, padB = 34;
+    var w = W - padL - padR, h = H - padT - padB;
+    var NS = "http://www.w3.org/2000/svg";
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("height", H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    if (!buckets || !buckets.length){
+      var tx = document.createElementNS(NS, "text");
+      tx.setAttribute("x", W/2); tx.setAttribute("y", H/2);
+      tx.setAttribute("fill", "#4d5666"); tx.setAttribute("text-anchor", "middle");
+      tx.setAttribute("font-size", "13");
+      tx.textContent = "该区间没有请求记录";
+      svg.appendChild(tx);
+      return;
+    }
+
+    var max = 0;
+    for (var i=0;i<buckets.length;i++){
+      var b = buckets[i];
+      var v = (b.uncached_tok||0) + (b.cached_tok||0) + (b.gen_tok||0);
+      if (v > max) max = v;
+    }
+    if (max <= 0) max = 1;
+
+    // 网格 + y 轴
+    var steps = 4;
+    for (var s=0;s<=steps;s++){
+      var y = padT + h - (h * s / steps);
+      var ln = document.createElementNS(NS, "line");
+      ln.setAttribute("x1", padL); ln.setAttribute("x2", W - padR);
+      ln.setAttribute("y1", y); ln.setAttribute("y2", y);
+      ln.setAttribute("stroke", "#1a222e"); ln.setAttribute("stroke-width", "1");
+      svg.appendChild(ln);
+      var lb = document.createElementNS(NS, "text");
+      lb.setAttribute("x", padL - 8); lb.setAttribute("y", y + 4);
+      lb.setAttribute("fill", "#4d5666"); lb.setAttribute("font-size", "10");
+      lb.setAttribute("text-anchor", "end");
+      lb.setAttribute("font-family", "monospace");
+      lb.textContent = fmtTok(max * s / steps);
+      svg.appendChild(lb);
+    }
+
+    var n = buckets.length;
+    var slot = w / n;
+    var bw = Math.max(1.5, Math.min(72, slot * 0.66));
+    var nowS = Date.now()/1000;
+
+    for (var j=0;j<n;j++){
+      var bb = buckets[j];
+      var un = bb.uncached_tok || 0, ca = bb.cached_tok || 0, ge = bb.gen_tok || 0;
+      var x = padL + slot * j + (slot - bw) / 2;
+      var base = padT + h;
+      var parts = [[un, "#4d9fff"], [ca, "#5a6885"], [ge, "#34d399"]];
+      var g = document.createElementNS(NS, "g");
+      var title = document.createElementNS(NS, "title");
+      var isOpen = bucketOpen(bb.k, unit, nowS);
+      title.textContent = bb.k + (isOpen ? "（进行中）" : "") + "\n请求 " + bb.req + "\n未缓存 " + fmtInt(un) +
+        "\n缓存命中 " + fmtInt(ca) + "\n输出 " + fmtInt(ge) +
+        "\n合计 " + fmtInt(un + ca + ge);
+      g.appendChild(title);
+      for (var p=0;p<parts.length;p++){
+        var val = parts[p][0];
+        if (val <= 0) continue;
+        var hh = Math.max(0.8, h * val / max);
+        var rect = document.createElementNS(NS, "rect");
+        rect.setAttribute("x", x); rect.setAttribute("y", base - hh);
+        rect.setAttribute("width", bw); rect.setAttribute("height", hh);
+        rect.setAttribute("fill", parts[p][1]);
+        rect.setAttribute("rx", n > 60 ? "0" : "1.5");
+        g.appendChild(rect);
+        base -= hh;
+      }
+      svg.appendChild(g);
+    }
+
+    // x 轴刻度：桶少就全标（避免算法取整后最后两个刻度过近而叠字），桶多限 8 个
+    var tickN = n <= 14 ? n : 8;
+    for (var k=0;k<tickN;k++){
+      var idx = tickN === 1 ? 0 : Math.round(k * (n - 1) / (tickN - 1));
+      var bt = buckets[idx];
+      var lab = document.createElementNS(NS, "text");
+      lab.setAttribute("x", padL + slot * idx + slot/2);
+      lab.setAttribute("y", H - 12);
+      lab.setAttribute("fill", "#4d5666"); lab.setAttribute("font-size", "10");
+      lab.setAttribute("text-anchor", "middle");
+      lab.setAttribute("font-family", "monospace");
+      lab.textContent = shortLabel(bt.k, unit);
+      svg.appendChild(lab);
+    }
+  }
+
+  function shortLabel(k, unit){
+    if (!k) return "";
+    if (unit === "hour") return k.slice(5, 16).replace(" ", " ");
+    if (unit === "minute") return k.slice(11, 16);
+    if (unit === "day") return k.slice(5);
+    if (unit === "week") return k.slice(5);
+    if (unit === "month") return k;
+    return k;
+  }
+
+  // 桶起点的 epoch 秒。SQLite 侧用的是 localtime，这里必须同口径解析。
+  function bucketStart(k, unit){
+    if (!k) return null;
+    if (unit === "month"){
+      var p = k.split("-");
+      return new Date(+p[0], +p[1]-1, 1).getTime()/1000;
+    }
+    var dp = k.slice(0, 10).split("-");
+    var y = +dp[0], mo = +dp[1], d = +dp[2];
+    if (unit === "day" || unit === "week") return new Date(y, mo-1, d).getTime()/1000;
+    var h = +k.slice(11, 13);
+    if (unit === "hour") return new Date(y, mo-1, d, h).getTime()/1000;
+    var mi = +k.slice(14, 16);
+    return new Date(y, mo-1, d, h, mi).getTime()/1000;
+  }
+
+  // 桶的真实覆盖时长（小时）。最后一个桶只过了一半就要按一半算，
+  // 否则「当前这小时」会被当成完整小时，tok/h 严重低估。
+  function bucketSpanH(k, unit, now){
+    var st = bucketStart(k, unit);
+    if (st == null) return null;
+    if (unit === "month"){
+      var p = k.split("-");
+      var nx = new Date(+p[0], +p[1], 1).getTime()/1000;
+      return Math.max(1e-6, (Math.min(nx, now) - st) / 3600);
+    }
+    var full = {minute:1/60, hour:1, day:24, week:168}[unit] || 1;
+    return Math.max(1e-6, (Math.min(st + full*3600, now) - st) / 3600);
+  }
+  function bucketOpen(k, unit, now){
+    var st = bucketStart(k, unit);
+    if (st == null) return false;
+    if (unit === "month"){
+      var p = k.split("-");
+      return new Date(+p[0], +p[1], 1).getTime()/1000 > now;
+    }
+    var full = {minute:1/60, hour:1, day:24, week:168}[unit] || 1;
+    return st + full*3600 > now;
+  }
+
+  function renderTable(buckets, unit){
+    var el = $("tbl");
+    if (!buckets || !buckets.length){
+      el.innerHTML = '<tr><td colspan="8" class="muted">该区间没有请求记录</td></tr>';
+      return;
+    }
+    var now = Date.now()/1000;
+    var rows = [];
+    for (var i=buckets.length-1;i>=0;i--){
+      var b = buckets[i];
+      var tot = (b.prompt_tok||0) + (b.gen_tok||0);
+      var spanH = bucketSpanH(b.k, unit, now) || 1;
+      var perH = tot / spanH;
+      var open = bucketOpen(b.k, unit, now);
+      rows.push(
+        "<tr><td>" + b.k + (open ? ' <span class="pill">进行中</span>' : "") + "</td>" +
+        "<td>" + fmtInt(b.req) + "</td>" +
+        "<td>" + fmtInt(b.prompt_tok) + "</td>" +
+        '<td class="dim">' + fmtInt(b.cached_tok) + "</td>" +
+        "<td>" + fmtInt(b.uncached_tok) + "</td>" +
+        '<td class="num pos">' + fmtInt(b.gen_tok) + "</td>" +
+        "<td><b>" + fmtInt(tot) + "</b></td>" +
+        '<td class="dim">' + fmtTok(perH) + (open ? "*" : "") + "</td></tr>"
+      );
+    }
+    el.innerHTML = rows.join("");
+  }
+
+  function finishPill(f){
+    var cls = "pill";
+    if (f === "tool_calls") cls += " ok";
+    else if (f === "output_limit" || f === "context_capacity") cls += " full";
+    else if (f === "cancelled") cls += " cancel";
+    return '<span class="' + cls + '">' + (f || "?") + "</span>";
+  }
+
+  function renderEvents(list){
+    var el = $("evt");
+    $("evtTag").textContent = list.length + " 条";
+    if (!list || !list.length){
+      el.innerHTML = '<tr><td colspan="9" class="muted">暂无记录</td></tr>';
+      return;
+    }
+    var rows = [];
+    for (var i=0;i<list.length;i++){
+      var e = list[i];
+      rows.push(
+        "<tr><td>" + (e.ts_text || "").slice(5) + "</td>" +
+        '<td class="dim">' + e.req_no + "</td>" +
+        "<td>" + finishPill(e.finish) + "</td>" +
+        "<td>" + fmtInt(e.prompt_tok) + "</td>" +
+        '<td class="dim">' + fmtInt(e.cached_tok) + "</td>" +
+        '<td class="num pos">' + fmtInt(e.gen_tok) + "</td>" +
+        '<td class="dim">' + (e.reuse || "?") + "</td>" +
+        '<td class="dim">' + (e.ttft_ms != null ? (e.ttft_ms + "ms") : "—") + "</td>" +
+        '<td class="dim">' + (e.decode_tps != null ? e.decode_tps.toFixed(1) : "—") + "</td></tr>"
+      );
+    }
+    el.innerHTML = rows.join("");
+  }
+
+  function applyPricingUI(p){
+    if (!p) return;
+    state.pricing = p;
+    for (var i=0;i<PRICE_KEYS.length;i++){
+      var el = $("p_" + PRICE_KEYS[i]);
+      if (el && document.activeElement !== el) el.value = p[PRICE_KEYS[i]];
+    }
+  }
+
+  // ---- 事件绑定
+  function bindQuick(){
+    var bs = $("quick").querySelectorAll("button");
+    for (var i=0;i<bs.length;i++){
+      bs[i].onclick = function(){
+        var rs = this.dataset.r;
+        for (var j=0;j<bs.length;j++) bs[j].className = (bs[j] === this ? "on" : "");
+        state.range = rs;
+        var b = rangeBounds(rs);
+        state.from = b[0]; state.to = b[1];
+        state.unit = autoUnit(b[0], b[1]);
+        setUnitUI(state.unit);
+        $("fFrom").value = b[0] ? localInput(b[0]) : "";
+        $("fTo").value = b[1] ? localInput(b[1]) : "";
+        load(); loadSnapshot(); loadEvents();
+      };
+    }
+  }
+
+  function bindUnits(){
+    var bs = $("units").querySelectorAll("button");
+    for (var i=0;i<bs.length;i++){
+      bs[i].onclick = function(){
+        state.unit = this.dataset.u;
+        setUnitUI(state.unit);
+        load();
+      };
+    }
+  }
+
+  function bindApply(){
+    $("btnApply").onclick = function(){
+      var f = $("fFrom").value, t = $("fTo").value;
+      // 先校验再写 state：非法区间若先落进 state，之后任何刷新都会查出空集
+      var fr = f ? new Date(f).getTime()/1000 : null;
+      var to = t ? new Date(t).getTime()/1000 : null;
+      if (fr && to && fr >= to){
+        toast("起始时间必须早于结束时间", true); return;
+      }
+      state.from = fr;
+      state.to = to;
+      var bs = $("quick").querySelectorAll("button");
+      for (var j=0;j<bs.length;j++) bs[j].className = "";
+      state.unit = autoUnit(state.from, state.to);
+      setUnitUI(state.unit);
+      load();
+    };
+  }
+
+  function bindAuto(){
+    $("btnAuto").onclick = function(){
+      state.auto = !state.auto;
+      this.className = "btn" + (state.auto ? "" : " ghost");
+      this.textContent = state.auto ? "自动 ⟳ 开" : "自动 ⟳";
+      if (state.timer){ clearInterval(state.timer); state.timer = null; }
+      if (state.auto){
+        state.timer = setInterval(function(){
+          var isLive = (state.to == null);
+          if (isLive){ load(); loadSnapshot(); loadEvents(); }
+        }, 10000);
+      }
+    };
+  }
+
+  function bindPricing(){
+    $("btnSavePrice").onclick = function(){
+      var body = {};
+      for (var i=0;i<PRICE_KEYS.length;i++){
+        var v = parseFloat($("p_" + PRICE_KEYS[i]).value);
+        if (!isNaN(v)) body[PRICE_KEYS[i]] = v;
+      }
+      fetch("/api/usage/pricing", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if (!j.ok) throw new Error(j.error || "保存失败");
+        toast("单价已保存");
+        applyPricingUI(j.data);
+        load(); loadSnapshot();
+      }).catch(function(e){ toast("保存失败: " + e.message, true); });
+    };
+    $("btnResetPrice").onclick = function(){
+      fetch("/api/usage/pricing", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(PRICE_DEFAULT)
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if (!j.ok) throw new Error(j.error || "失败");
+        toast("已恢复默认单价");
+        applyPricingUI(j.data); load(); loadSnapshot();
+      }).catch(function(e){ toast(e.message, true); });
+    };
+  }
+
+  function boot(){
+    bindQuick(); bindUnits(); bindApply(); bindAuto(); bindPricing();
+    var b = rangeBounds("24h");
+    state.from = b[0]; state.to = b[1];
+    state.unit = autoUnit(state.from, state.to);
+    setUnitUI(state.unit);
+    $("fFrom").value = localInput(state.from);
+    $("fTo").value = "";
+    load(); loadSnapshot(); loadEvents();
+    setInterval(function(){ loadSnapshot(); loadEvents(); }, 30000);
+    var rz = null;
+    window.addEventListener("resize", function(){
+      clearTimeout(rz);
+      rz = setTimeout(function(){
+        if (state.last) drawChart(state.last.buckets, state.last.unit);
+      }, 180);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>

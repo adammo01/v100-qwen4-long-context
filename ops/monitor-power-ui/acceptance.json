@@ -1,0 +1,42 @@
+{
+  "invalid": 400,
+  "missing_token": 403,
+  "tunnel_write_blocked": 403,
+  "transient_215": {
+    "status": 200,
+    "gpus": [
+      {
+        "index": 0,
+        "watts": 215.0,
+        "min": 150.0,
+        "max": 300.0
+      },
+      {
+        "index": 1,
+        "watts": 215.0,
+        "min": 150.0,
+        "max": 300.0
+      }
+    ],
+    "boot_watts": 220
+  },
+  "saved_220": {
+    "status": 200,
+    "gpus": [
+      {
+        "index": 0,
+        "watts": 220.0,
+        "min": 150.0,
+        "max": 300.0
+      },
+      {
+        "index": 1,
+        "watts": 220.0,
+        "min": 150.0,
+        "max": 300.0
+      }
+    ],
+    "boot_watts": 220
+  },
+  "inference_health": 200
+}

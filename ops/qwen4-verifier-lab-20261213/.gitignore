@@ -1,0 +1,10 @@
+upstream/
+__pycache__/
+*.nsys-rep
+*.sqlite
+*.log
+*.so
+gdn.cu
+heads.cu
+packed.cu
+generic.cu

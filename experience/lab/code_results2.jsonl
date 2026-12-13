@@ -1,0 +1,8 @@
+{"task": "ct01-fix-test", "run": 1, "pass": true, "steps": 3, "finished": true, "secs": 8.7, "why": "rc=0 untouched=True out=OK ", "err": null}
+{"task": "ct01-fix-test", "run": 2, "pass": true, "steps": 5, "finished": true, "secs": 13.1, "why": "rc=0 untouched=True out=OK ", "err": null}
+{"task": "ct02-csv-agg", "run": 1, "pass": true, "steps": 10, "finished": true, "secs": 37.2, "why": "want={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42} got={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42}", "err": null}
+{"task": "ct02-csv-agg", "run": 2, "pass": true, "steps": 4, "finished": true, "secs": 13.0, "why": "want={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42} got={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42}", "err": null}
+{"task": "ct04-refactor", "run": 1, "pass": true, "steps": 8, "finished": true, "secs": 33.2, "why": "rc=0 untouched=True out=--------------------------------------------------------------- Ran 6 tests in 0.000s  OK ", "err": null}
+{"task": "ct04-refactor", "run": 2, "pass": true, "steps": 4, "finished": true, "secs": 17.7, "why": "rc=0 untouched=True out=--------------------------------------------------------------- Ran 6 tests in 0.000s  OK ", "err": null}
+{"task": "ct03-log-top", "run": 1, "pass": true, "steps": 4, "finished": true, "secs": 11.4, "why": "want=/api/pay/4 got='/api/pay 4'", "err": null}
+{"task": "ct03-log-top", "run": 2, "pass": true, "steps": 4, "finished": true, "secs": 9.5, "why": "want=/api/pay/4 got='/api/pay 4'", "err": null}

@@ -1,0 +1,27 @@
+{
+  "first": {
+    "reasoning_keys": [
+      "reasoning_content"
+    ],
+    "reasoning_chars": 92,
+    "answer_ok": true,
+    "done": true,
+    "prompt": 40,
+    "out": 77,
+    "ttft_s": 0.2276145789946895,
+    "elapsed_s": 0.405
+  },
+  "second": {
+    "reasoning_keys": [
+      "reasoning_content"
+    ],
+    "reasoning_chars": 101,
+    "answer_ok": true,
+    "done": true,
+    "prompt": 141,
+    "out": 60,
+    "ttft_s": 0.1444103470130358,
+    "elapsed_s": 0.273
+  },
+  "before_restore": 70
+}

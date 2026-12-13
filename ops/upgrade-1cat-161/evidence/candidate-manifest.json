@@ -1,0 +1,13 @@
+{
+  "worker_upstream_sha256": "95ed08c96154229fb1460c19603500b3967945eb50ed2ed0f225dea523bc9c58",
+  "worker_patched_sha256": "df4edfe1dd221d71b131aa2fd7ebecbf04cfc5fbb04aaba448d38340f12cd421",
+  "helper_sha256": "fb37e69d02fea358867085168754f36cb618db22aa648202fea655c3a5e43669",
+  "version": "1.6.1+cu128",
+  "wheel_sha256": "ce17a40c620246912aabbce92dd018ce70fb99dbfb408ac8c7f8acc3260bac5e",
+  "speculation": "DFlash2-7",
+  "draft_revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+  "draft_sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+  "launcher_sha256": "00fa847679f8acb85f95858ab7dd6f193fe25f44032a0219a6422b5831de170e",
+  "admission_sha256": "872a864e97df8be0dc38d06060883443b9452eaa8d22d3dc396a0aea1dce944f",
+  "protocol_sha256": "fb7d2414d0ac1c6172795552efb61b002e62823bdd27032c585ced8e098965d1"
+}

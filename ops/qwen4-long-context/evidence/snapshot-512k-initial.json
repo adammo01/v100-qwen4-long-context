@@ -1,0 +1,103 @@
+{
+  "time": 1796485899.574118,
+  "base": "http://127.0.0.1:8084",
+  "packages": {
+    "1cat-vllm": "1.6.0+cu128"
+  },
+  "gpu": {
+    "code": 0,
+    "stdout": "index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.current.memory [MHz], ecc.errors.uncorrected.volatile.total, ecc.errors.corrected.volatile.total\n0, Tesla V100-SXM2-32GB, 580.178.04, 32768 MiB, 32392 MiB, 0 %, 1053 MHz, 0, 0\n1, Tesla V100-SXM2-32GB, 580.178.04, 32768 MiB, 32392 MiB, 0 %, 1053 MHz, 0, 0\n",
+    "stderr": ""
+  },
+  "disk": {
+    "code": 0,
+    "stdout": "Filesystem                         Size  Used Avail Use% Mounted on\n/dev/mapper/ubuntu--vg-ubuntu--lv  232G  198G   32G  87% /\n",
+    "stderr": ""
+  },
+  "processes": [
+    {
+      "pid": 403236,
+      "args": [
+        "/home/ubuntu/vllm-venv/bin/python3",
+        "/home/ubuntu/vllm-venv/bin/vllm",
+        "serve",
+        "/home/ubuntu/models/Qwen4-35B-A3B-NVFP4",
+        "--served-model-name",
+        "Qwen4-35B-A3B-NVFP4",
+        "--tensor-parallel-size",
+        "2",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8084",
+        "--trust-remote-code",
+        "--dtype",
+        "half",
+        "--attention-backend",
+        "FLASH_ATTN_V100",
+        "--max-model-len",
+        "524288",
+        "--max-num-seqs",
+        "4",
+        "--gpu-memory-utilization",
+        "0.78",
+        "--max-num-batched-tokens",
+        "4096",
+        "--enable-prefix-caching",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_coder",
+        "--reasoning-parser",
+        "qwen3",
+        "--speculative-config",
+        "{\"method\":\"mtp\",\"num_speculative_tokens\":4}"
+      ]
+    }
+  ],
+  "/health": {
+    "status": 200,
+    "body": ""
+  },
+  "/v1/models": {
+    "status": 200,
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "Qwen4-35B-A3B-NVFP4",
+          "object": "model",
+          "created": 1796485899,
+          "owned_by": "vllm",
+          "root": "/home/ubuntu/models/Qwen4-35B-A3B-NVFP4",
+          "parent": null,
+          "max_model_len": 524288,
+          "permission": [
+            {
+              "id": "modelperm-8fe4c05af3dad40f",
+              "object": "model_permission",
+              "created": 1796485899,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "/metrics": {
+    "status": 200,
+    "body": "vllm:num_requests_running{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.0\nvllm:num_requests_waiting{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.0\nvllm:kv_cache_usage_perc{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.34328358208955223\nvllm:num_preemptions_total{engine=\"0\",model_name=\"Qwen4-35B-A3B-NVFP4\"} 0.0"
+  },
+  "sha256": {
+    "/home/ubuntu/serve_vllm_tp2.sh": "fc6f3e267953736ccb44b652e70cb241169b331e2b6f3ca04c2240d8bc2444ec",
+    "/home/ubuntu/qwen4-longctx-qualification-20261205/launch.sh": "5c15b498f08a80f88af91cd395cf46489a07249bbbdc6456f2b287933f28d064",
+    "/home/ubuntu/vllm-venv/lib/python3.12/site-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py": "acf6280c328dec3d30f981f59116adc50f8328eb82e3b77fd800689330aa842d"
+  }
+}

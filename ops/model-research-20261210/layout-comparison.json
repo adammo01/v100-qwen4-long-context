@@ -1,0 +1,20 @@
+{
+  "base_keys": 124267,
+  "candidate_keys": 124267,
+  "missing": [],
+  "extra": [],
+  "candidate_metadata": {
+    "total_size": 46861194748
+  },
+  "verdict": "static_metadata_checked_runtime_not_tested",
+  "quantization_config_identical": true,
+  "text_config_identical": true,
+  "candidate_config_sha256": "a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7",
+  "production_config_sha256": "a8ef46632c62dbc4a69372d806da844df0a7add1da899a8c9d4b973666f684e7",
+  "production_tensor_schema_sha256": "91c1db21993b641faac2ee6afab4e2ba6d6b92e0672a544e842f0ba0fc5134d8",
+  "candidate_tensor_schema_sha256": "91c1db21993b641faac2ee6afab4e2ba6d6b92e0672a544e842f0ba0fc5134d8",
+  "tensor_names_dtypes_shapes_identical": true,
+  "candidate_tokenizer_sha256": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18",
+  "production_tokenizer_sha256": "e0c51e62841fe03a8b064d8057f0af17e8645c4329398ac40698d9778de65e70",
+  "download_status": "complete_verified"
+}

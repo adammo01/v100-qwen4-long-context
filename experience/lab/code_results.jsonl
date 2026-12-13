@@ -1,0 +1,6 @@
+{"task": "ct01-fix-test", "run": 1, "pass": true, "steps": 3, "finished": true, "secs": 8.9, "why": "rc=0 untouched=True out=OK ", "err": null}
+{"task": "ct01-fix-test", "run": 2, "pass": true, "steps": 4, "finished": true, "secs": 9.4, "why": "rc=0 untouched=True out=OK ", "err": null}
+{"task": "ct02-csv-agg", "run": 1, "pass": true, "steps": 10, "finished": true, "secs": 43.2, "why": "want={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42} got={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42}", "err": null}
+{"task": "ct02-csv-agg", "run": 2, "pass": true, "steps": 7, "finished": true, "secs": 23.8, "why": "want={'EU': 538.74, 'US': 1308.42, 'APAC': 538.74, 'LATAM': 1308.42} got={'APAC': 538.74, 'EU': 538.74, 'LATAM': 1308.42, 'US': 1308.42}", "err": null}
+{"task": "ct03-log-top", "run": 1, "pass": true, "steps": 5, "finished": true, "secs": 14.4, "why": "want=/api/pay/4 got='/api/pay 4'", "err": null}
+{"task": "ct03-log-top", "run": 2, "pass": true, "steps": 5, "finished": true, "secs": 14.1, "why": "want=/api/pay/4 got='/api/pay 4'", "err": null}

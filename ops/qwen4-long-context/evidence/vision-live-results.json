@@ -1,0 +1,249 @@
+{
+  "single": {
+    "status": 200,
+    "elapsed": 0.9335726150020491,
+    "body": {
+      "id": "chatcmpl-b5424dd45b9df1d6",
+      "object": "chat.completion",
+      "created": 1796518537,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Of course. Here is a description of the color and shape in the image.\n\nThe image displays a single, perfectly circular shape. This shape is filled with a solid, vibrant red color. It is set against a plain, uniform white background, which creates a strong contrast and makes the red circle the sole focus of the composition.",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 293,
+        "total_tokens": 361,
+        "completion_tokens": 68,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 293,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 0.0005666870129061863,
+          "prefill_s": 0.29874432999349665,
+          "decode_s": 0.3137758369994117,
+          "inference_s": 0.6125201669929083,
+          "ttft_s": 0.3811299800872803
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "four_images": {
+    "status": 200,
+    "elapsed": 1.664824353007134,
+    "body": {
+      "id": "chatcmpl-a2dfcac22c602115",
+      "object": "chat.completion",
+      "created": 1796518538,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Here are the descriptions of the four images in order:\n\n1.  **First Image:** This image shows a solid red circle centered on a white background.\n2.  **Second Image:** This image displays a solid blue square centered on a white background.\n3.  **Third Image:** This image features a solid green triangle, pointing upwards, centered on a white background.\n4.  **Fourth Image:** This image contains a solid yellow circle centered on a white background.",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 1075,
+        "total_tokens": 1175,
+        "completion_tokens": 100,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 1075,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 6.733799818903208e-05,
+          "prefill_s": 0.8651038249954581,
+          "decode_s": 0.43880181600979995,
+          "inference_s": 1.303905641005258,
+          "ttft_s": 0.9407668113708496
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "five_images": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "At most 4 images per request, including conversation history.",
+        "type": "admission_error",
+        "code": "invalid_guarded_request",
+        "param": null
+      }
+    }
+  },
+  "second_vision": {
+    "status": 429,
+    "body": {
+      "error": {
+        "message": "One image request is already admitted; retry later.",
+        "type": "admission_error",
+        "code": "vision_busy",
+        "param": null
+      }
+    }
+  },
+  "text_during_vision": {
+    "status": 200,
+    "elapsed": 0.3232921790040564,
+    "body": {
+      "id": "chatcmpl-98724a55afaf0c11",
+      "object": "chat.completion",
+      "created": 1796518540,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "391",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 38,
+        "total_tokens": 42,
+        "completion_tokens": 4,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 38,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 4.4629996409639716e-05,
+          "prefill_s": 0.28800205400330015,
+          "decode_s": 0.01853978799772449,
+          "inference_s": 0.30654184200102463,
+          "ttft_s": 0.29567551612854004
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "after_cancel": {
+    "status": 200,
+    "elapsed": 0.3233607730071526,
+    "body": {
+      "id": "chatcmpl-94f75dc01e99f206",
+      "object": "chat.completion",
+      "created": 1796518542,
+      "model": "Qwen4-35B-A3B-NVFP4",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": " triangle, green",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-1.6.0-tp2-1e049730",
+      "usage": {
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 290,
+        "total_tokens": 294,
+        "completion_tokens": 4,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 290,
+        "prefix_cache_hit_rate": 0.0,
+        "timings": {
+          "queue_s": 7.735300459899008e-05,
+          "prefill_s": 0.2364748699910706,
+          "decode_s": 0.03070694100460969,
+          "inference_s": 0.2671818109956803,
+          "ttft_s": 0.2540140151977539
+        }
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "health": 200
+}

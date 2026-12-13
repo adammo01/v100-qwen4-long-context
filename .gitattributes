@@ -1,0 +1,19 @@
+# 统一换行：源码与脚本在入库和检出时都保持 LF，
+# 避免克隆到 Linux 后 .sh/.py 带 CRLF 导致 bash -n 报 unexpected EOF。
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.cu text eol=lf
+*.cuh text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.pdf binary
+*.mp4 binary
+*.safetensors binary

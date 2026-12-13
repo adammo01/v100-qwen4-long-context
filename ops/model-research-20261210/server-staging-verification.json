@@ -1,0 +1,15 @@
+{
+  "repo_id": "nokeepai/Qwen4-35B-A3B-Unbound-NVFP4",
+  "revision": "d1d4a69ad6098e41ed89793d7543860f09dcd5be",
+  "status": "complete_verified",
+  "shared_immutable_ple": [
+    "model-00001-of-00011.safetensors",
+    "model-00002-of-00011.safetensors",
+    "model-00003-of-00011.safetensors",
+    "model-00004-of-00011.safetensors",
+    "model-00005-of-00011.safetensors"
+  ],
+  "verified_files": 35,
+  "runtime_tested": false,
+  "free_bytes": 30614208512
+}

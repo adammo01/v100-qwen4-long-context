@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result": {
+    "tunnel_id": "2cf0304f-c504-40a8-8672-b8c118ad3a29",
+    "version": 2,
+    "config": {
+      "ingress": [
+        {
+          "service": "http://127.0.0.1:8780",
+          "hostname": "v100.vidapi.de5.net"
+        },
+        {
+          "service": "http_status:404"
+        }
+      ],
+      "warp-routing": {
+        "enabled": false
+      }
+    },
+    "source": "cloudflare",
+    "created_at": "2026-11-26T12:16:23.681616Z"
+  }
+}

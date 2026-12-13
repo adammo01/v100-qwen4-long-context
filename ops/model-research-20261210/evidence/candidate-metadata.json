@@ -1,0 +1,114 @@
+[
+  {
+    "repo": "nokeepai/Qwen4-35B-A3B-Unbound-NVFP4",
+    "revision": "d1d4a69ad6098e41ed89793d7543860f09dcd5be",
+    "files_total_bytes": 46920534776,
+    "last_modified": "2026-12-09T21:18:58.000Z",
+    "base_model": "nokeepai/Qwen4-35B-A3B-Unbound",
+    "base_model_relation": "quantized",
+    "safetensors": {
+      "parameters": {
+        "BF16": 4130548336,
+        "U8": 32212254720,
+        "I64": 35,
+        "F8_E4M3": 20480458752
+      },
+      "total": 56823261843
+    }
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-NVFP4",
+    "revision": "12f5747daf40bd7bb250e92c263e1cb2c922577c",
+    "files_total_bytes": 46921126521,
+    "last_modified": "2026-12-08T07:52:10.000Z",
+    "base_model": [
+      "benthecarman/Qwen4-35B-A3B-uncensored",
+      "RadixArk/Qwen4-35B-A3B-NVFP4"
+    ],
+    "base_model_relation": "quantized",
+    "safetensors": {
+      "parameters": {
+        "BF16": 4130548336,
+        "U8": 32212254720,
+        "I64": 35,
+        "F8_E4M3": 20480458752
+      },
+      "total": 56823261843
+    }
+  },
+  {
+    "repo": "heabsy/Qwen4-35B-A3B-Uncensored",
+    "revision": "768cb642a0b68f421c28f18a4a0349d3449d4233",
+    "files_total_bytes": 113675762950,
+    "last_modified": "2026-12-05T13:09:16.000Z",
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "base_model_relation": null,
+    "safetensors": {
+      "parameters": {
+        "BF16": 56823261808,
+        "I64": 35
+      },
+      "total": 56823261843
+    }
+  },
+  {
+    "repo": "yanauto/Qwen4-35B-A3B-Heretic-NVFP4",
+    "revision": "839340506dfd6c3dbfe0c9fdee2cc3704e011528",
+    "files_total_bytes": 46921061641,
+    "last_modified": "2026-12-05T06:15:32.000Z",
+    "base_model": "yanauto/Qwen4-35B-A3B-Heretic",
+    "base_model_relation": "quantized",
+    "safetensors": {
+      "parameters": {
+        "BF16": 4130548336,
+        "U8": 32212254720,
+        "I64": 35,
+        "F8_E4M3": 20480458752
+      },
+      "total": 56823261843
+    }
+  },
+  {
+    "repo": "ressl/Qwen4-35B-A3B-uncensored-NVFP4",
+    "revision": "16223c576784f97fd9c9ce794c650457bba299ea",
+    "files_total_bytes": 46920518798,
+    "last_modified": "2026-12-09T01:17:05.000Z",
+    "base_model": "ressl/Qwen4-35B-A3B-uncensored",
+    "base_model_relation": "quantized",
+    "safetensors": {
+      "parameters": {
+        "BF16": 4130548336,
+        "U8": 32212254720,
+        "I64": 35,
+        "F8_E4M3": 20480458752
+      },
+      "total": 56823261843
+    }
+  },
+  {
+    "repo": "headroomlabs/LeanQwen-35B-A3B-GGUF",
+    "revision": "ac887ef4e3ca7b025d3c6b527aa85628023d6ad1",
+    "files_total_bytes": 96129100690,
+    "last_modified": "2026-12-09T03:50:51.000Z",
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "base_model_relation": "finetune",
+    "safetensors": null
+  },
+  {
+    "repo": "heabsy/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "revision": "ebf522a6ca5c7d750983ddc37a4026446ea0b69d",
+    "files_total_bytes": 46920290115,
+    "last_modified": "2026-12-05T13:09:18.000Z",
+    "base_model": "heabsy/Qwen4-35B-A3B-Uncensored",
+    "base_model_relation": "quantized",
+    "safetensors": {
+      "parameters": {
+        "BF16": 4130548336,
+        "I64": 35,
+        "F8_E4M3": 20480458752,
+        "U8": 32212254720
+      },
+      "total": 56823261843
+    }
+  }
+]

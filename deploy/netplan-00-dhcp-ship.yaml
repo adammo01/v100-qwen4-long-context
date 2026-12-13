@@ -1,0 +1,15 @@
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    lan0:
+      match:
+        macaddress: "00:e0:4c:9b:62:3e"
+      dhcp4: true
+      dhcp6: false
+      optional: true
+      # S5 关机后保持 magic packet 监听。
+      # 缺这一行时 systemd-networkd 在 shutdown 序列里 down 掉接口，
+      # 会把 v100-shutdown.sh 在 poweroff 前几秒刚设好的 `wol g` 冲掉
+      # —— 表现就是"脚本置位成功、复验通过、却唤不醒"（2026-12-01 实测）。
+      wakeonlan: true

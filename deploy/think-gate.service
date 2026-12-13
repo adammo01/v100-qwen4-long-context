@@ -1,0 +1,18 @@
+[Unit]
+Description=think_gate - semantic think/no-think judge over JevStyle
+After=network.target jev-style.service
+Requires=jev-style.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=CUDA_VISIBLE_DEVICES=
+ExecStart=/home/ubuntu/jev/.venv/bin/python /home/ubuntu/bin/think_gate.py --port 8766 --threshold 0.30
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/home/ubuntu/logs/think-gate.log
+StandardError=append:/home/ubuntu/logs/think-gate.log
+
+[Install]
+WantedBy=multi-user.target

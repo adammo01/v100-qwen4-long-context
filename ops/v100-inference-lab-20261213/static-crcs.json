@@ -1,0 +1,42 @@
+{
+  "kernel": "6.8.0-155-generic",
+  "revision": "c1121e078279c175d18726fef2dbaa60e727ce1a",
+  "modules": {
+    "src/kernel-open/modeset_bridge/nvidia_rs_modeset_bridge.ko": {
+      "sha256": "d2837948f8afe2b1c1ec958d21ca2f52aa84d95baca1894ac73562423b8cd8db",
+      "vermagic": "6.8.0-155-generic SMP preempt mod_unload modversions",
+      "versions": 14,
+      "mismatches": []
+    },
+    "src/kernel-open/nvidia_rs.ko": {
+      "sha256": "1a4bada055e5b40f24e313894a49ffaa9064f00589f1ae25a21d0cc24a2ca11d",
+      "vermagic": "6.8.0-155-generic SMP preempt mod_unload modversions",
+      "versions": 388,
+      "mismatches": []
+    },
+    "src/kernel-open/nvidia_rs_drm.ko": {
+      "sha256": "39f9375e710ccad44a775ae461748b8cf1ae0bac433f74842a9b129e0bef05a2",
+      "vermagic": "6.8.0-155-generic SMP preempt mod_unload modversions",
+      "versions": 182,
+      "mismatches": []
+    },
+    "src/kernel-open/nvidia_rs_modeset.ko": {
+      "sha256": "7694ec8cb18a8ddf52392d1280c06b021853425c318b6277b1d7f86d41c8aec0",
+      "vermagic": "6.8.0-155-generic SMP preempt mod_unload modversions",
+      "versions": 213,
+      "mismatches": []
+    },
+    "src/kernel-open/nvidia_rs_peermem.ko": {
+      "sha256": "b15e587fa5d4c90a0810cfcf3151e0ce005e26860c9819165fd97d3ef959415d",
+      "vermagic": "6.8.0-155-generic SMP preempt mod_unload modversions",
+      "versions": 8,
+      "mismatches": []
+    },
+    "src/kernel-open/uvm_bridge/nvidia_rs_uvm_bridge.ko": {
+      "sha256": "fc369af56b91f8b5f312d901c2760542fbcd118d64fd96c090ac8c311ce1a4d4",
+      "vermagic": "6.8.0-155-generic SMP preempt mod_unload modversions",
+      "versions": 110,
+      "mismatches": []
+    }
+  }
+}
